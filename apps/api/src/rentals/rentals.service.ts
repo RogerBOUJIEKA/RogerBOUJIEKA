@@ -32,8 +32,9 @@ import { PaymentsService } from '../payments/payments.service.js';
 const RENTED_TO_OTHERS_ALERT = 2;
 
 /**
- * Comment Lodiba est payé sans être sur le terrain : le bailleur marque « Loué » et choisit le
- * locataire parmi les personnes qui l'ont contacté via Lodiba ; le locataire reçoit la facture.
+ * « Loué » : le bailleur choisit le locataire parmi les personnes qui l'ont contacté via Lodiba.
+ * Le pack du locataire s'arrête et les autres demandes sont closes. Les frais de réussite sont à
+ * 0 par défaut ; si un pays les active dans le back-office, le locataire reçoit la facture.
  * Lodiba n'est jamais garant ni collecteur des frais pour le bailleur.
  */
 @Injectable()
@@ -91,6 +92,10 @@ export class RentalsService implements OnModuleInit {
         if (!feeVisit) throw badRequest('unknown_contact', 'Choisis une personne qui t’a contacté via Lodiba pour ce logement.');
       }
       const rent = input.tenant === 'kle_contact' ? (input.monthlyRent ?? listing.monthlyRent) : listing.monthlyRent;
+      // Frais de réussite à 0 par défaut : le chercheur ne paie que son pack, aucune facture n'est émise.
+      const [city] = await tx.select({ countryCode: cities.countryCode }).from(cities).where(eq(cities.id, listing.cityId));
+      const [country] = await tx.select().from(countries).where(eq(countries.code, city!.countryCode));
+      const charged = !!feeVisit && country!.successFeeBps > 0;
       const [tenancy] = await tx
         .insert(tenancies)
         .values({
@@ -100,15 +105,13 @@ export class RentalsService implements OnModuleInit {
           visitRequestId: feeVisit?.id,
           monthlyRent: rent,
           startDate: now,
-          status: feeVisit ? 'pending_fee' : 'active',
+          status: charged ? 'pending_fee' : 'active',
           createdAt: now,
         })
         .returning();
 
       let fee: typeof successFees.$inferSelect | undefined;
-      if (feeVisit) {
-        const [city] = await tx.select({ countryCode: cities.countryCode }).from(cities).where(eq(cities.id, listing.cityId));
-        const [country] = await tx.select().from(countries).where(eq(countries.code, city!.countryCode));
+      if (feeVisit && charged) {
         [fee] = await tx
           .insert(successFees)
           .values({
@@ -125,18 +128,28 @@ export class RentalsService implements OnModuleInit {
             createdAt: now,
           })
           .returning();
+      }
+      if (feeVisit) {
         await tx.update(visitRequests).set({ outcome: 'rented', outcomeAt: now }).where(eq(visitRequests.id, feeVisit.id));
         // Le pack s'arrête dès que l'abonné a trouvé.
         await this.packs.endBecauseFound(feeVisit.seekerId, tx);
         await this.notifications.notify(
-          {
-            userId: feeVisit.seekerId,
-            kind: 'success_fee_invoice',
-            title: 'Félicitations pour ton logement !',
-            body: `Frais de réussite Lodiba : ${formatMoney(fee!.amount)}, à régler par Mobile Money sous ${SUCCESS_FEE_DUE_DAYS} jours.`,
-            data: { successFeeId: fee!.id },
-            external: ['whatsapp'],
-          },
+          fee
+            ? {
+                userId: feeVisit.seekerId,
+                kind: 'success_fee_invoice',
+                title: 'Félicitations pour ton logement !',
+                body: `Frais de réussite Lodiba : ${formatMoney(fee.amount)}, à régler par Mobile Money sous ${SUCCESS_FEE_DUE_DAYS} jours.`,
+                data: { successFeeId: fee.id },
+                external: ['whatsapp'],
+              }
+            : {
+                userId: feeVisit.seekerId,
+                kind: 'rental_confirmed',
+                title: 'Félicitations pour ton logement !',
+                body: 'Ton bailleur a confirmé la location. Tu n’as rien d’autre à payer à Lodiba.',
+                data: { listingId },
+              },
           tx,
         );
       }

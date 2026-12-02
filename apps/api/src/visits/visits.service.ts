@@ -2,9 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   PACKS,
   VISIT_CHARTER_REMINDER,
+  PACK_CATEGORY_LABELS,
   canViewListing,
   checkVisitEligibility,
   isExactAddressVisible,
+  packCategoryFor,
   type CreateVisitRequestInput,
   type VisitOutcome,
 } from '@kle/shared';
@@ -83,6 +85,7 @@ export class VisitsService {
         accountStatus: user.status,
         kycApproved: user.kycStatus === 'approved',
         hasActivePack: !!lockedPack,
+        packCoversListing: !!lockedPack && lockedPack.category === packCategoryFor(listing.type),
         requestsRemaining: lockedPack ? lockedPack.visitRequestsTotal - lockedPack.visitRequestsUsed : 0,
         scheduledVisits: scheduled.length,
         visitsAwaitingOutcome: awaitingOutcome.length,
@@ -93,12 +96,22 @@ export class VisitsService {
           !!listing.publishedAt &&
           canViewListing({
             category: listing.category,
+            type: listing.type,
             publishedAt: listing.publishedAt,
-            viewerTier: lockedPack?.tier ?? null,
+            viewerPack: lockedPack ?? null,
             now,
           }),
       });
-      if (!eligibility.ok) throw forbidden(eligibility.reason, eligibility.message);
+      if (!eligibility.ok) {
+        if (eligibility.reason === 'pack_category_mismatch') {
+          const needed = PACK_CATEGORY_LABELS[packCategoryFor(listing.type)];
+          throw forbidden(
+            eligibility.reason,
+            `Ton pack ${PACK_CATEGORY_LABELS[lockedPack!.category]} ne couvre pas ce logement. Prends un pack ${needed} pour contacter ce bailleur.`,
+          );
+        }
+        throw forbidden(eligibility.reason, eligibility.message);
+      }
 
       const [visit] = await tx
         .insert(visitRequests)

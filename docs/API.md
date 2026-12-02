@@ -84,17 +84,25 @@ qualité sur réseau mobile et ne précharge que la vidéo suivante.
 
 | Méthode | Route | Rôle |
 | --- | --- | --- |
-| GET 🌐 | `/packs?country=CM` | Catalogue et prix du pays |
-| POST | `/packs/purchase` | `{ tier, operator, payerPhone }` → `{ paymentId, instructions }` (validation sur le téléphone) |
+| GET 🌐 | `/packs?country=CM` | Catalogue : `categories` (chambres, studios, appartements), chacune avec ses trois packs et leur prix, et `sharingRules` à afficher |
+| POST | `/packs/purchase` | `{ category: "chambre" \| "studio" \| "appartement", tier, operator, payerPhone }` → `{ paymentId, instructions }` (validation sur le téléphone) |
+| POST | `/packs/gifts` | Offrir un pack à un proche : mêmes champs que l'achat ; une fois payé, l'acheteur reçoit un code `ABCDE-FGHJK` |
+| GET | `/packs/gifts` | Packs offerts : code, `status` (`available`, `redeemed`, `expired`) |
+| POST | `/packs/gifts/redeem` | `{ code }` : le proche active le pack sur son propre compte (identité vérifiée) |
 | GET | `/payments/:id` | À interroger toutes les 3 s jusqu'à `succeeded` ou `failed` |
 | GET | `/packs/me` | Pack actif et historique |
-| GET | `/success-fees` · POST `/success-fees/:id/pay` | Factures de frais de réussite et paiement |
+| GET | `/success-fees` · POST `/success-fees/:id/pay` | Factures de frais de réussite et paiement (aucune tant que le taux du pays est à 0, le réglage par défaut) |
+
+Un seul pack est actif à la fois, et il ne couvre qu'une catégorie : les maisons, villas et
+duplex relèvent des appartements (`packCategory` sur chaque fiche). Prendre un pack d'une autre
+catégorie remplace celui en cours. Une demande de visite hors de la catégorie du pack renvoie
+`pack_category_mismatch`.
 
 ## Visites, messages, avis, signalements
 
 | Méthode | Route | Rôle |
 | --- | --- | --- |
-| POST | `/visit-requests` | `{ listingId, proposedSlot, message? }` (pack, identité vérifiée, 3 visites programmées maximum) |
+| POST | `/visit-requests` | `{ listingId, proposedSlot, message? }` (pack de la catégorie du logement, identité vérifiée, 3 visites programmées maximum) |
 | GET | `/visit-requests?as=seeker\|landlord` | Mes demandes (le bailleur voit nom et photo vérifiés, jamais le numéro) |
 | GET | `/visit-requests/:id` | Détail ; `exactAddress` seulement pour le chercheur, après acceptation |
 | POST | `/visit-requests/:id/respond` | Bailleur : `{ decision: "accept" \| "refuse", slot?, reason? }` |

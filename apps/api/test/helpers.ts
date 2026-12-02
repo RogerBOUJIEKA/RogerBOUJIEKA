@@ -213,13 +213,19 @@ export async function publishedListing(ctx: TestContext, landlord: Session, mode
   return listing;
 }
 
-/** Achète un pack et simule la validation Mobile Money. */
-export async function buyPack(ctx: TestContext, s: Session, tier: 'essentiel' | 'confort' | 'premium', payerName?: string) {
+/** Achète un pack (Appartements par défaut, comme les annonces de test) et simule la validation Mobile Money. */
+export async function buyPack(
+  ctx: TestContext,
+  s: Session,
+  tier: 'essentiel' | 'confort' | 'premium',
+  payerName?: string,
+  category: 'chambre' | 'studio' | 'appartement' = 'appartement',
+) {
   const res = await ctx
     .http()
     .post('/packs/purchase')
     .set(auth(s.token))
-    .send({ tier, operator: 'mtn', payerPhone: s.phone })
+    .send({ category, tier, operator: 'mtn', payerPhone: s.phone })
     .expect(201);
   await ctx
     .http()

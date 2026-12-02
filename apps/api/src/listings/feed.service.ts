@@ -48,8 +48,9 @@ export class FeedService {
     const visible = candidates.filter((row) =>
       canViewListing({
         category: row.category,
+        type: row.type,
         publishedAt: row.publishedAt!,
-        viewerTier: ctx.viewerTier,
+        viewerPack: ctx.viewerPack,
         viewerIsPublisher: row.publisherId === viewer?.id,
         now: ctx.now,
       }),
@@ -115,8 +116,9 @@ export class FeedService {
     const visible = rows.slice(0, query.limit).filter((row) =>
       canViewListing({
         category: row.category,
+        type: row.type,
         publishedAt: row.publishedAt!,
-        viewerTier: ctx.viewerTier,
+        viewerPack: ctx.viewerPack,
         viewerIsPublisher: row.publisherId === viewer?.id,
         now: ctx.now,
       }),

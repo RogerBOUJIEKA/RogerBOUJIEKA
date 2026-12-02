@@ -56,7 +56,8 @@ export default function CharterPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {INFRACTIONS.filter((i) => CHARTER_SANCTIONS[i].defined).map((infraction) => (
+              {/* Les frais de réussite sont désactivés (le chercheur paie seulement son pack) : la ligne est masquée. */}
+              {INFRACTIONS.filter((i) => CHARTER_SANCTIONS[i].defined && i !== 'success_fee_unpaid').map((infraction) => (
                 <tr key={infraction}>
                   <td className="p-3 font-medium">{CHARTER_SANCTIONS[infraction].label}</td>
                   <td className="p-3">{CHARTER_SANCTIONS[infraction].ladder.map(describe).join(', puis ')}</td>

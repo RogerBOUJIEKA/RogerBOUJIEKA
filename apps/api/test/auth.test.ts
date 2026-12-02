@@ -63,11 +63,18 @@ describe('connexion par code OTP', () => {
 
   it('affiche le catalogue des packs', async () => {
     const res = await ctx.http().get('/packs').expect(200);
-    expect(res.body.successFeePercent).toBe(10);
-    expect(res.body.packs.map((p: { tier: string; price: number }) => [p.tier, p.price])).toEqual([
-      ['essentiel', 5000],
-      ['confort', 10000],
-      ['premium', 25000],
-    ]);
+    expect(res.body.successFeePercent).toBe(0);
+    const grid = Object.fromEntries(
+      res.body.categories.map((c: { category: string; packs: Array<{ tier: string; price: number }> }) => [
+        c.category,
+        c.packs.map((p) => [p.tier, p.price]),
+      ]),
+    );
+    expect(grid).toEqual({
+      chambre: [['essentiel', 2000], ['confort', 3500], ['premium', 6000]],
+      studio: [['essentiel', 4000], ['confort', 7500], ['premium', 12500]],
+      appartement: [['essentiel', 7500], ['confort', 15000], ['premium', 30000]],
+    });
+    expect(res.body.categories[2].housingTypes).toEqual(['appartement', 'maison', 'villa', 'duplex']);
   });
 });

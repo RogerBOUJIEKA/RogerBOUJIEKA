@@ -20,12 +20,14 @@ export interface InitiatePaymentInput {
   payerPhone: string;
   description: string;
   packTier?: Payment['packTier'];
+  packCategory?: Payment['packCategory'];
   successFeeId?: string;
   listingId?: string;
 }
 
 /**
- * Seuls les packs chercheurs, les frais de réussite et les boosts se paient dans l'appli.
+ * Seuls les packs chercheurs (pour soi ou offerts), les frais de réussite et les boosts se paient
+ * dans l'appli.
  * Aucun loyer ni caution ne transite par Lodiba.
  */
 @Injectable()
@@ -70,6 +72,7 @@ export class PaymentsService {
         userId: input.userId,
         purpose: input.purpose,
         packTier: input.packTier,
+        packCategory: input.packCategory,
         successFeeId: input.successFeeId,
         listingId: input.listingId,
         amount: input.amount,

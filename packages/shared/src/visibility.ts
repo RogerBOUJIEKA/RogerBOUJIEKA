@@ -1,14 +1,15 @@
-import type { ListingCategory } from './listing.js';
-import { PACKS, type PackTier } from './packs.js';
+import type { HousingType, ListingCategory } from './listing.js';
+import { PACKS, tierForListing, type ViewerPack } from './packs.js';
 
 /** Fenêtre pendant laquelle le Premium voit seul les nouvelles annonces. */
 export const PREMIUM_EARLY_ACCESS_HOURS = 24;
 
 export interface ListingVisibilityInput {
   category: ListingCategory;
+  type: HousingType;
   publishedAt: Date;
   /** Pack actif du visiteur ; `null` pour un visiteur sans pack ou non inscrit. */
-  viewerTier: PackTier | null;
+  viewerPack: ViewerPack | null;
   viewerIsPublisher?: boolean;
   now: Date;
 }
@@ -17,15 +18,17 @@ export interface ListingVisibilityInput {
  * Tout le monde regarde les annonces gratuitement, sauf :
  * - les nouvelles annonces, montrées au Premium 24 h avant tout le monde ;
  * - les annonces « Bientôt disponible », réservées au Confort et au Premium (le Premium en premier).
+ * Ces avantages valent seulement pour la catégorie du pack.
  */
 export function canViewListing(input: ListingVisibilityInput): boolean {
   if (input.viewerIsPublisher) return true;
+  const tier = tierForListing(input.viewerPack, input.type);
   const ageHours = (input.now.getTime() - input.publishedAt.getTime()) / 3_600_000;
-  const premium = input.viewerTier === 'premium';
+  const premium = tier === 'premium';
   const pastEarlyWindow = premium || ageHours >= PREMIUM_EARLY_ACCESS_HOURS;
 
   if (input.category === 'coming_soon') {
-    const access = input.viewerTier ? PACKS[input.viewerTier].comingSoon : 'none';
+    const access = tier ? PACKS[tier].comingSoon : 'none';
     if (access === 'none') return false;
     return access === 'first' || pastEarlyWindow;
   }

@@ -34,6 +34,8 @@ export interface VisitEligibilityInput {
   accountStatus: AccountStatus;
   kycApproved: boolean;
   hasActivePack: boolean;
+  /** Le pack actif est de la catégorie du logement (chambres, studios ou appartements). */
+  packCoversListing: boolean;
   requestsRemaining: number;
   /** Visites en attente ou acceptées dont le créneau n'est pas encore passé. */
   scheduledVisits: number;
@@ -48,6 +50,7 @@ export type VisitIneligibility =
   | 'account_not_active'
   | 'kyc_required'
   | 'pack_required'
+  | 'pack_category_mismatch'
   | 'no_requests_left'
   | 'too_many_scheduled'
   | 'outcome_required'
@@ -59,6 +62,8 @@ export const VISIT_INELIGIBILITY_MESSAGES: Record<VisitIneligibility, string> = 
   account_not_active: 'Ton compte ne peut pas demander de visite pour le moment.',
   kyc_required: 'Termine la vérification de ton identité pour contacter les bailleurs.',
   pack_required: 'Choisis un pack pour contacter les bailleurs.',
+  pack_category_mismatch:
+    'Ton pack couvre une autre catégorie de logement. Prends le pack de cette catégorie : chambres, studios ou appartements.',
   no_requests_left: 'Tu as utilisé toutes les demandes de ton pack.',
   too_many_scheduled: `Tu as déjà ${MAX_SCHEDULED_VISITS} visites programmées. Termine-en une avant d’en demander une autre.`,
   outcome_required: 'Dis-nous comment s’est passée ta dernière visite avant d’en demander une nouvelle.',
@@ -81,6 +86,7 @@ export function checkVisitEligibility(
   if (input.isOwnListing) return fail('own_listing');
   if (!input.kycApproved) return fail('kyc_required');
   if (!input.hasActivePack) return fail('pack_required');
+  if (!input.packCoversListing) return fail('pack_category_mismatch');
   if (input.alreadyRequested) return fail('already_requested');
   if (input.requestsRemaining <= 0) return fail('no_requests_left');
   if (input.scheduledVisits >= MAX_SCHEDULED_VISITS) return fail('too_many_scheduled');

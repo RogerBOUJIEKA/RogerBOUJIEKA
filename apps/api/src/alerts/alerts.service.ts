@@ -3,6 +3,8 @@ import {
   PACKS,
   canCreateAlert,
   formatMoney,
+  packCategoryFor,
+  packLabel,
   type CreateAlertInput,
   type PackTier,
 } from '@kle/shared';
@@ -46,7 +48,7 @@ export class AlertsService {
       throw forbidden(
         pack ? 'alert_limit_reached' : 'pack_required',
         pack
-          ? `Ton pack ${PACKS[pack.tier].label} permet ${PACKS[pack.tier].maxAlerts} alerte(s). Passe au pack supérieur pour en ajouter.`
+          ? `Ton pack ${packLabel(pack.category, pack.tier)} permet ${PACKS[pack.tier].maxAlerts} alerte(s). Passe au pack supérieur pour en ajouter.`
           : 'Choisis un pack pour créer une alerte.',
       );
     }
@@ -96,6 +98,8 @@ export class AlertsService {
           sql`(${alerts.type} is null or ${alerts.type} = ${listing.type})`,
           sql`(cardinality(${alerts.districtIds}) = 0 or ${listing.districtId} = any(${alerts.districtIds}))`,
           inArray(packs.tier, tiers),
+          // Les alertes ne portent que sur la catégorie du pack (chambres, studios ou appartements).
+          eq(packs.category, packCategoryFor(listing.type)),
           eq(users.status, 'active'),
           sql`${alerts.userId} <> ${listing.publisherId}`,
         ),

@@ -326,7 +326,7 @@ export class ListingsService implements OnModuleInit {
     return {
       now: this.clock.now(),
       webUrl: this.config.WEB_URL,
-      viewerTier: pack?.tier ?? null,
+      viewerPack: pack,
       packPrices: country!.packPrices,
       successFeeBps: country!.successFeeBps,
     };
@@ -395,8 +395,9 @@ export class ListingsService implements OnModuleInit {
       if (!['published', 'taken'].includes(row.status) || !row.publishedAt) throw notFound('Annonce introuvable.');
       const visible = canViewListing({
         category: row.category,
+        type: row.type,
         publishedAt: row.publishedAt,
-        viewerTier: ctx.viewerTier,
+        viewerPack: ctx.viewerPack,
         now: ctx.now,
       });
       if (!visible) {

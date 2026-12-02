@@ -9,6 +9,7 @@ import {
   INFRACTIONS,
   LISTING_CATEGORIES,
   LISTING_STATUSES,
+  PACK_CATEGORIES,
   PACK_TIERS,
   PROOF_TYPES,
   REPORT_REASONS,
@@ -17,7 +18,7 @@ import {
   VISIT_STATUSES,
   WAITLIST_ROLES,
   type Amenities,
-  type PackTier,
+  type PackPrices,
   type UserRole,
 } from '@kle/shared';
 import { sql } from 'drizzle-orm';
@@ -59,7 +60,8 @@ export const listingStatusEnum = pgEnum('listing_status', LISTING_STATUSES);
 export const mediaKindEnum = pgEnum('media_kind', ['video', 'photo']);
 export const mediaStatusEnum = pgEnum('media_status', ['uploading', 'processing', 'ready', 'failed']);
 export const packTierEnum = pgEnum('pack_tier', PACK_TIERS);
-export const paymentPurposeEnum = pgEnum('payment_purpose', ['pack', 'success_fee', 'boost']);
+export const packCategoryEnum = pgEnum('pack_category', PACK_CATEGORIES);
+export const paymentPurposeEnum = pgEnum('payment_purpose', ['pack', 'success_fee', 'boost', 'pack_gift']);
 export const paymentStatusEnum = pgEnum('payment_status', [
   'pending',
   'succeeded',
@@ -99,9 +101,10 @@ export const countries = pgTable('countries', {
   currency: char({ length: 3 }).notNull(),
   dialCode: text().notNull(),
   active: boolean().notNull().default(false),
-  packPrices: jsonb().$type<Record<PackTier, number>>().notNull(),
-  /** Frais de réussite en points de base (1 000 = 10 %). */
-  successFeeBps: integer().notNull().default(1_000),
+  /** Prix des packs pour 30 jours, par catégorie de logement et par niveau. */
+  packPrices: jsonb().$type<PackPrices>().notNull(),
+  /** Frais de réussite en points de base (1 000 = 10 %) ; 0 : le chercheur paie seulement son pack. */
+  successFeeBps: integer().notNull().default(0),
   createdAt: createdAt(),
 });
 
@@ -365,8 +368,9 @@ export const payments = pgTable(
       .notNull()
       .references(() => users.id),
     purpose: paymentPurposeEnum().notNull(),
-    /** Pack demandé, frais de réussite ou annonce boostée, selon `purpose`. */
+    /** Pack demandé (pour soi ou offert), frais de réussite ou annonce boostée, selon `purpose`. */
     packTier: packTierEnum(),
+    packCategory: packCategoryEnum(),
     successFeeId: uuid(),
     listingId: uuid(),
     amount: integer().notNull(),
@@ -385,6 +389,34 @@ export const payments = pgTable(
   (t) => [index().on(t.userId, t.createdAt), index().on(t.status)],
 );
 
+/**
+ * Pack offert à un proche : l'acheteur reçoit un code, le bénéficiaire l'active sur son propre
+ * compte vérifié. C'est l'alternative au partage de compte.
+ */
+export const packGifts = pgTable(
+  'pack_gifts',
+  {
+    id: id(),
+    code: text().notNull().unique(),
+    buyerId: uuid()
+      .notNull()
+      .references(() => users.id),
+    category: packCategoryEnum().notNull(),
+    tier: packTierEnum().notNull(),
+    countryCode: char({ length: 2 }).notNull(),
+    price: integer().notNull(),
+    paymentId: uuid()
+      .notNull()
+      .unique()
+      .references(() => payments.id),
+    expiresAt: ts().notNull(),
+    redeemedById: uuid().references(() => users.id),
+    redeemedAt: ts(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.buyerId, t.createdAt)],
+);
+
 export const packs = pgTable(
   'packs',
   {
@@ -392,6 +424,7 @@ export const packs = pgTable(
     userId: uuid()
       .notNull()
       .references(() => users.id),
+    category: packCategoryEnum().notNull(),
     tier: packTierEnum().notNull(),
     countryCode: char({ length: 2 }).notNull(),
     price: integer().notNull(),
@@ -405,6 +438,8 @@ export const packs = pgTable(
     /** `found` : le pack s'arrête dès que l'abonné a trouvé ; `superseded` : remplacé. */
     endedReason: text(),
     paymentId: uuid().references(() => payments.id),
+    /** Pack activé avec le code d'un pack offert. */
+    giftId: uuid().references(() => packGifts.id),
     renewalReminderSentAt: ts(),
     createdAt: createdAt(),
   },

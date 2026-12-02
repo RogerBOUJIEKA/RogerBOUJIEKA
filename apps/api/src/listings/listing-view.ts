@@ -2,7 +2,10 @@ import {
   HOUSING_TYPE_LABELS,
   compareWithAgent,
   displayAvailability,
-  type PackTier,
+  packCategoryFor,
+  tierForListing,
+  type PackPrices,
+  type ViewerPack,
 } from '@kle/shared';
 import type { cities, districts, listingMedia, listings } from '../db/schema.js';
 import { displayName, type ProfileStats } from '../users/profiles.service.js';
@@ -20,8 +23,8 @@ export function listingTitle(type: ListingRow['type'], furnished: boolean, distr
 export interface ViewContext {
   now: Date;
   webUrl: string;
-  viewerTier: PackTier | null;
-  packPrices: Record<PackTier, number>;
+  viewerPack: ViewerPack | null;
+  packPrices: PackPrices;
   successFeeBps: number;
 }
 
@@ -83,10 +86,12 @@ export function presentListing(
       memberSince: stats?.memberSince ?? null,
       trustedLandlord: stats?.trustedLandlord ?? false,
     },
-    /** « Agent : 150 000 FCFA + visites. Lodiba : ton pack + 15 000 FCFA. » */
+    /** « Agent : 150 000 FCFA + visites. Lodiba : ton pack de 15 000 FCFA. » */
+    packCategory: packCategoryFor(row.type),
     comparison: compareWithAgent(
       row.monthlyRent,
-      ctx.viewerTier ?? 'confort',
+      packCategoryFor(row.type),
+      tierForListing(ctx.viewerPack, row.type) ?? 'confort',
       ctx.packPrices,
       ctx.successFeeBps,
     ),

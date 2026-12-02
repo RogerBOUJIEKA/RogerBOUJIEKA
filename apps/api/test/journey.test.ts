@@ -79,7 +79,8 @@ describe('parcours de location de bout en bout', () => {
       monthlyRent: 150_000,
       district: { name: 'Akwa' },
       publisher: { displayName: 'Paul E.', verified: true },
-      comparison: { agentCommission: 150_000, packPrice: 10_000, successFee: 15_000, kleTotal: 25_000 },
+      packCategory: 'appartement',
+      comparison: { agentCommission: 150_000, packPrice: 15_000, successFee: 0, kleTotal: 15_000 },
       shareUrl: 'http://localhost:3000/annonce/KLE-CM-DLA-000001',
     });
     expect(JSON.stringify(view.body)).not.toContain('Rue Joss');
@@ -106,13 +107,19 @@ describe('parcours de location de bout en bout', () => {
     expect(res.body.code).toBe('pack_required');
   });
 
-  it('active le pack Confort après paiement Mobile Money', async () => {
+  it('active le pack Appartements Confort après paiement Mobile Money', async () => {
     await buyPack(ctx, seeker, 'confort', 'NGONO Marie');
     const me = await ctx.http().get('/me').set(auth(seeker.token)).expect(200);
-    expect(me.body.activePack).toMatchObject({ tier: 'confort', visitRequestsLeft: 30 });
+    expect(me.body.activePack).toMatchObject({
+      category: 'appartement',
+      tier: 'confort',
+      label: 'Appartements et maisons Confort',
+      visitRequestsLeft: 12,
+    });
     const dashboard = await ctx.http().get('/admin/dashboard').set(auth(moderator.token)).expect(200);
     expect(dashboard.body.activePacks).toEqual({ confort: 1 });
-    expect(dashboard.body.revenueThisMonth).toEqual({ pack: 10_000 });
+    expect(dashboard.body.activePacksByCategory).toEqual({ appartement: { confort: 1 } });
+    expect(dashboard.body.revenueThisMonth).toEqual({ pack: 15_000 });
     expect(dashboard.body.queues.fraudOpen).toBe(0);
   });
 
@@ -144,7 +151,7 @@ describe('parcours de location de bout en bout', () => {
     expect(after.body.exactAddress).toBe('Rue Joss, immeuble bleu, 2e étage, porte gauche');
 
     const me = await ctx.http().get('/me').set(auth(seeker.token)).expect(200);
-    expect(me.body.activePack.visitRequestsLeft).toBe(29);
+    expect(me.body.activePack.visitRequestsLeft).toBe(11);
   });
 
   it("échange des messages sans jamais montrer les numéros", async () => {
@@ -178,7 +185,7 @@ describe('parcours de location de bout en bout', () => {
     expect(view.body.validatedVisits).toBe(1);
   });
 
-  it('confirme la location et facture 10 % du loyer au locataire', async () => {
+  it('confirme la location sans rien facturer de plus au locataire', async () => {
     const contacts = await ctx.http().get(`/listings/${listing.id}/contacts`).set(auth(landlord.token)).expect(200);
     expect(contacts.body).toHaveLength(1);
     const res = await ctx
@@ -187,30 +194,15 @@ describe('parcours de location de bout en bout', () => {
       .set(auth(landlord.token))
       .send({ tenant: 'kle_contact', visitRequestId: visitId })
       .expect(201);
-    expect(res.body.successFee).toMatchObject({ amount: 15_000, feeBps: 1_000, status: 'pending' });
+    expect(res.body.successFee).toBeNull();
 
     const view = await ctx.http().get(`/listings/${listing.id}`).expect(200);
     expect(view.body.availability).toBe('Pris');
     const me = await ctx.http().get('/me').set(auth(seeker.token)).expect(200);
     expect(me.body.activePack).toBeNull();
-    expect(me.body.unpaidSuccessFees).toHaveLength(1);
-  });
-
-  it('règle les frais de réussite : locataire en règle', async () => {
-    const fees = await ctx.http().get('/success-fees').set(auth(seeker.token)).expect(200);
-    const pay = await ctx
-      .http()
-      .post(`/success-fees/${fees.body[0].id}/pay`)
-      .set(auth(seeker.token))
-      .send({ operator: 'orange', payerPhone: seeker.phone })
-      .expect(201);
-    expect(pay.body.instructions).toContain('Orange Money');
-    await ctx.http().post(`/payments/${pay.body.paymentId}/simulate`).set(auth(seeker.token)).send({ status: 'succeeded' }).expect(200);
-    const me = await ctx.http().get('/me').set(auth(seeker.token)).expect(200);
-    expect(me.body.badges).toContain('tenant_in_good_standing');
     expect(me.body.unpaidSuccessFees).toHaveLength(0);
+    expect(me.body.badges).toContain('tenant_in_good_standing');
     const dashboard = await ctx.http().get('/admin/dashboard').set(auth(moderator.token)).expect(200);
-    expect(dashboard.body.indicators.successFeePaymentRate).toBe(100);
     expect(dashboard.body.indicators.rentedViaKle30d).toBe(1);
   });
 

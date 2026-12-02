@@ -75,6 +75,7 @@ export interface ListingView {
     rentedCount: number;
     memberSince: string | null;
   };
+  packCategory: 'chambre' | 'studio' | 'appartement';
   comparison: { agentCommission: number; packPrice: number; successFee: number; kleTotal: number; savings: number };
   badges: string[];
   validatedVisits: number;

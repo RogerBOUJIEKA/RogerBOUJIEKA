@@ -1,3 +1,4 @@
+import { PACK_CATEGORIES, PACK_CATEGORY_LABELS, PACK_TIERS, PACKS, type PackPrices } from '@kle/shared';
 import { redirect } from 'next/navigation';
 import { Badge, Card, Flash, PageHeader, button, formatDate, input } from '@/components/ui';
 import { adminApi, type Me } from '@/lib/api';
@@ -10,7 +11,7 @@ interface Country {
   name: string;
   currency: string;
   active: boolean;
-  packPrices: { essentiel: number; confort: number; premium: number };
+  packPrices: PackPrices;
   successFeeBps: number;
 }
 interface City {
@@ -52,20 +53,47 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         {cm && (
           <Card>
             <h2 className="font-bold">Prix au Cameroun ({cm.currency})</h2>
-            <form action={updateCountry.bind(null, 'CM')} className="mt-3 grid grid-cols-2 gap-3 text-sm">
-              {(['essentiel', 'confort', 'premium'] as const).map((tier) => (
-                <label key={tier} className="block">
-                  <span className="mb-1 block font-medium capitalize">Pack {tier}</span>
-                  <input name={tier} defaultValue={cm.packPrices[tier]} inputMode="numeric" className={input} />
-                </label>
-              ))}
-              <label className="block">
+            <form action={updateCountry.bind(null, 'CM')} className="mt-3 space-y-3 text-sm">
+              <table className="w-full">
+                <thead className="text-left text-xs text-muted">
+                  <tr>
+                    <th className="pb-1 font-semibold">Pack, 30 jours</th>
+                    {PACK_TIERS.map((tier) => (
+                      <th key={tier} className="pb-1 font-semibold">
+                        {PACKS[tier].label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {PACK_CATEGORIES.map((category) => (
+                    <tr key={category}>
+                      <td className="pr-2 font-medium">{PACK_CATEGORY_LABELS[category]}</td>
+                      {PACK_TIERS.map((tier) => (
+                        <td key={tier} className="p-1">
+                          <input
+                            name={`${category}.${tier}`}
+                            defaultValue={cm.packPrices[category][tier]}
+                            inputMode="numeric"
+                            aria-label={`${PACK_CATEGORY_LABELS[category]} ${PACKS[tier].label}`}
+                            className={input}
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <label className="block max-w-48">
                 <span className="mb-1 block font-medium">Frais de réussite (%)</span>
                 <input name="successFeePercent" defaultValue={cm.successFeeBps / 100} inputMode="decimal" className={input} />
               </label>
-              <div className="col-span-2">
+              <div>
                 <button className={button.primary}>Enregistrer</button>
-                <p className="mt-2 text-xs text-muted">Démarrer à 10 % ; passer à 12 ou 15 % si le taux de paiement est bon.</p>
+                <p className="mt-2 text-xs text-muted">
+                  Les frais de réussite sont à 0 : le chercheur paie seulement son pack. Les remettre au-dessus de 0
+                  réactive une facture après chaque location obtenue via Lodiba.
+                </p>
               </div>
             </form>
           </Card>

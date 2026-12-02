@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
-import { INFRACTIONS, PACK_TIERS, phoneSchema } from '@kle/shared';
+import { INFRACTIONS, PACK_CATEGORIES, PACK_TIERS, phoneSchema } from '@kle/shared';
 import { z } from 'zod';
 import { AmbassadorsService } from '../ambassadors/ambassadors.service.js';
 import { CurrentUser, Staff, type AuthUser } from '../auth/auth.decorators.js';
@@ -35,7 +35,7 @@ const sanctionSchema = z.object({
 const noteSchema = z.object({ note: z.string().trim().min(3).max(1000) });
 const countrySchema = z.object({
   active: z.boolean().optional(),
-  packPrices: z.record(z.enum(PACK_TIERS), z.number().int().min(0)).optional(),
+  packPrices: z.record(z.enum(PACK_CATEGORIES), z.record(z.enum(PACK_TIERS), z.number().int().min(0))).optional(),
   successFeeBps: z.number().int().min(0).max(3_000).optional(),
 });
 const staffSchema = z.object({ phone: phoneSchema, role: z.enum(['moderator', 'supervisor', 'admin']) });

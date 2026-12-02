@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { HOUSING_TYPES } from './listing.js';
-import { PACK_TIERS } from './packs.js';
+import { PACK_CATEGORIES, PACK_TIERS } from './packs.js';
 import { USER_ROLES } from './roles.js';
 import { normalizePhone } from './geo.js';
 import { VISIT_OUTCOMES } from './visits.js';
@@ -52,9 +52,20 @@ export const completeProfileSchema = z.object({
 });
 
 export const purchasePackSchema = z.object({
+  category: z.enum(PACK_CATEGORIES),
   tier: z.enum(PACK_TIERS),
   operator: z.enum(['mtn', 'orange']),
   payerPhone: phoneSchema,
+});
+
+/** Code reçu par un proche à qui l'on a offert un pack (lettres et chiffres, tirets ignorés). */
+export const redeemGiftSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .transform((c) => c.replace(/[^A-Z0-9]/g, ''))
+    .pipe(z.string().length(10)),
 });
 
 export const createAlertSchema = z.object({

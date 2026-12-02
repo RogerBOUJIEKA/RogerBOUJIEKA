@@ -7,6 +7,11 @@ import {
   compareWithAgent,
   computePackPeriod,
   computeSuccessFee,
+  DEFAULT_PACK_PRICES,
+  PACK_CATEGORIES,
+  packCategoryFor,
+  tierForListing,
+  redeemGiftSchema,
   createListingSchema,
   feedScore,
   formatListingRef,
@@ -26,13 +31,12 @@ const now = new Date('2026-10-07T12:00:00Z');
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);
 
 describe('frais de réussite', () => {
-  it('reprend les exemples du document', () => {
-    expect(computeSuccessFee(30_000)).toBe(3_000);
-    expect(computeSuccessFee(150_000)).toBe(15_000);
-    expect(computeSuccessFee(400_000)).toBe(40_000);
+  it('ne facture rien par défaut : le chercheur paie seulement son pack', () => {
+    expect(computeSuccessFee(150_000)).toBe(0);
   });
 
-  it('permet de passer à 12 ou 15 %', () => {
+  it('reste réglable par pays (10, 12 ou 15 %)', () => {
+    expect(computeSuccessFee(150_000, 1_000)).toBe(15_000);
     expect(computeSuccessFee(150_000, 1_200)).toBe(18_000);
     expect(computeSuccessFee(150_000, 1_500)).toBe(22_500);
   });
@@ -41,12 +45,12 @@ describe('frais de réussite', () => {
     expect(() => computeSuccessFee(-1)).toThrow(RangeError);
   });
 
-  it('calcule le comparatif agent / Lodiba', () => {
-    const c = compareWithAgent(150_000, 'confort');
-    expect(c).toMatchObject({ agentCommission: 150_000, packPrice: 10_000, successFee: 15_000, kleTotal: 25_000 });
-    expect(c.savings).toBe(125_000);
-    expect(compareWithAgent(400_000, 'premium').kleTotal).toBe(65_000);
-    expect(compareWithAgent(30_000, 'essentiel').kleTotal).toBe(8_000);
+  it('calcule le comparatif agent / Lodiba avec le prix du pack de la catégorie', () => {
+    const c = compareWithAgent(150_000, 'appartement', 'confort');
+    expect(c).toMatchObject({ agentCommission: 150_000, packPrice: 15_000, successFee: 0, kleTotal: 15_000 });
+    expect(c.savings).toBe(135_000);
+    expect(compareWithAgent(30_000, 'chambre', 'essentiel').kleTotal).toBe(2_000);
+    expect(compareWithAgent(150_000, 'studio', 'confort', DEFAULT_PACK_PRICES, 1_000).kleTotal).toBe(22_500);
   });
 });
 
@@ -66,23 +70,53 @@ describe('identifiant de logement', () => {
 });
 
 describe('packs', () => {
+  const inDays = (d: number) => new Date(now.getTime() + d * 86_400_000);
+
   it('démarre un premier pack tout de suite pour 30 jours', () => {
-    const p = computePackPeriod('confort', now, null);
+    const p = computePackPeriod('confort', 'studio', now, null);
     expect(p.startsAt).toEqual(now);
     expect(p.endsAt.getTime() - now.getTime()).toBe(30 * 86_400_000);
   });
 
   it('prolonge le pack en cours pour un renouvellement', () => {
-    const endsAt = new Date(now.getTime() + 2 * 86_400_000);
-    const p = computePackPeriod('confort', now, { tier: 'confort', endsAt });
-    expect(p.startsAt).toEqual(endsAt);
+    const p = computePackPeriod('confort', 'studio', now, { tier: 'confort', category: 'studio', endsAt: inDays(2) });
+    expect(p.startsAt).toEqual(inDays(2));
+    expect(p.replacesCurrent).toBe(false);
   });
 
   it('remplace immédiatement par un pack supérieur', () => {
-    const endsAt = new Date(now.getTime() + 2 * 86_400_000);
-    const p = computePackPeriod('premium', now, { tier: 'essentiel', endsAt });
+    const p = computePackPeriod('premium', 'studio', now, { tier: 'essentiel', category: 'studio', endsAt: inDays(2) });
     expect(p.startsAt).toEqual(now);
     expect(p.replacesCurrent).toBe(true);
+  });
+
+  it('garde un seul pack actif : une autre catégorie remplace le pack en cours', () => {
+    const p = computePackPeriod('essentiel', 'chambre', now, { tier: 'premium', category: 'appartement', endsAt: inDays(20) });
+    expect(p.startsAt).toEqual(now);
+    expect(p.replacesCurrent).toBe(true);
+  });
+
+  it('range maisons, villas et duplex avec les appartements', () => {
+    expect(packCategoryFor('chambre')).toBe('chambre');
+    expect(packCategoryFor('studio')).toBe('studio');
+    expect(packCategoryFor('maison')).toBe('appartement');
+    expect(packCategoryFor('duplex')).toBe('appartement');
+  });
+
+  it('fait monter le prix avec la catégorie et le niveau', () => {
+    for (const category of PACK_CATEGORIES) {
+      const p = DEFAULT_PACK_PRICES[category];
+      expect(p.essentiel).toBeLessThan(p.confort);
+      expect(p.confort).toBeLessThan(p.premium);
+    }
+    expect(DEFAULT_PACK_PRICES.chambre.premium).toBeLessThan(DEFAULT_PACK_PRICES.appartement.premium);
+  });
+
+  it('n’accorde les avantages du pack que dans sa catégorie', () => {
+    const viewer = { tier: 'premium' as const, category: 'studio' as const };
+    expect(tierForListing(viewer, 'studio')).toBe('premium');
+    expect(tierForListing(viewer, 'appartement')).toBeNull();
+    expect(tierForListing(null, 'studio')).toBeNull();
   });
 
   it('limite les alertes selon le pack', () => {
@@ -96,22 +130,29 @@ describe('packs', () => {
 });
 
 describe('visibilité des annonces', () => {
+  const pack = (tier: 'essentiel' | 'confort' | 'premium') => ({ tier, category: 'studio' as const });
+
   it('montre les nouvelles annonces au Premium 24 h avant tout le monde', () => {
-    const fresh = { category: 'rental' as const, publishedAt: hoursAgo(2), now };
-    expect(canViewListing({ ...fresh, viewerTier: 'premium' })).toBe(true);
-    expect(canViewListing({ ...fresh, viewerTier: 'confort' })).toBe(false);
-    expect(canViewListing({ ...fresh, viewerTier: null })).toBe(false);
-    expect(canViewListing({ ...fresh, viewerTier: null, viewerIsPublisher: true })).toBe(true);
-    expect(canViewListing({ ...fresh, publishedAt: hoursAgo(25), viewerTier: null })).toBe(true);
+    const fresh = { category: 'rental' as const, type: 'studio' as const, publishedAt: hoursAgo(2), now };
+    expect(canViewListing({ ...fresh, viewerPack: pack('premium') })).toBe(true);
+    expect(canViewListing({ ...fresh, viewerPack: pack('confort') })).toBe(false);
+    expect(canViewListing({ ...fresh, viewerPack: null })).toBe(false);
+    expect(canViewListing({ ...fresh, viewerPack: null, viewerIsPublisher: true })).toBe(true);
+    expect(canViewListing({ ...fresh, publishedAt: hoursAgo(25), viewerPack: null })).toBe(true);
+  });
+
+  it('limite l’accès anticipé du Premium à la catégorie de son pack', () => {
+    const fresh = { category: 'rental' as const, type: 'appartement' as const, publishedAt: hoursAgo(2), now };
+    expect(canViewListing({ ...fresh, viewerPack: pack('premium') })).toBe(false);
   });
 
   it('réserve « Bientôt disponible » au Confort et au Premium, le Premium en premier', () => {
-    const soon = { category: 'coming_soon' as const, now };
-    expect(canViewListing({ ...soon, publishedAt: hoursAgo(100), viewerTier: null })).toBe(false);
-    expect(canViewListing({ ...soon, publishedAt: hoursAgo(100), viewerTier: 'essentiel' })).toBe(false);
-    expect(canViewListing({ ...soon, publishedAt: hoursAgo(100), viewerTier: 'confort' })).toBe(true);
-    expect(canViewListing({ ...soon, publishedAt: hoursAgo(1), viewerTier: 'confort' })).toBe(false);
-    expect(canViewListing({ ...soon, publishedAt: hoursAgo(1), viewerTier: 'premium' })).toBe(true);
+    const soon = { category: 'coming_soon' as const, type: 'studio' as const, now };
+    expect(canViewListing({ ...soon, publishedAt: hoursAgo(100), viewerPack: null })).toBe(false);
+    expect(canViewListing({ ...soon, publishedAt: hoursAgo(100), viewerPack: pack('essentiel') })).toBe(false);
+    expect(canViewListing({ ...soon, publishedAt: hoursAgo(100), viewerPack: pack('confort') })).toBe(true);
+    expect(canViewListing({ ...soon, publishedAt: hoursAgo(1), viewerPack: pack('confort') })).toBe(false);
+    expect(canViewListing({ ...soon, publishedAt: hoursAgo(1), viewerPack: pack('premium') })).toBe(true);
   });
 });
 
@@ -120,6 +161,7 @@ describe('demande de visite', () => {
     accountStatus: 'active',
     kycApproved: true,
     hasActivePack: true,
+    packCoversListing: true,
     requestsRemaining: 5,
     scheduledVisits: 0,
     visitsAwaitingOutcome: 0,
@@ -134,6 +176,7 @@ describe('demande de visite', () => {
 
   it.each([
     [{ hasActivePack: false }, 'pack_required'],
+    [{ packCoversListing: false }, 'pack_category_mismatch'],
     [{ kycApproved: false }, 'kyc_required'],
     [{ requestsRemaining: 0 }, 'no_requests_left'],
     [{ scheduledVisits: 3 }, 'too_many_scheduled'],
@@ -145,6 +188,11 @@ describe('demande de visite', () => {
     const result = checkVisitEligibility({ ...ok, ...patch });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.reason).toBe(reason);
+  });
+
+  it('lit un code de pack offert tapé avec des tirets ou en minuscules', () => {
+    expect(redeemGiftSchema.parse({ code: ' abcde-fghjk ' }).code).toBe('ABCDEFGHJK');
+    expect(redeemGiftSchema.safeParse({ code: 'ABC' }).success).toBe(false);
   });
 
   it("n'affiche l'adresse qu'après acceptation et jusqu'à peu après la visite", () => {

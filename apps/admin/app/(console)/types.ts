@@ -2,7 +2,10 @@ export interface Dashboard {
   today: { signups: number; kycDecided: number };
   queues: { kycPending: number; oldestKycHours: number | null; listingsPending: number; reportsOpen: number; fraudOpen: number };
   activePacks: Partial<Record<'essentiel' | 'confort' | 'premium', number>>;
-  revenueThisMonth: Partial<Record<'pack' | 'success_fee' | 'boost', number>>;
+  activePacksByCategory: Partial<
+    Record<'chambre' | 'studio' | 'appartement', Partial<Record<'essentiel' | 'confort' | 'premium', number>>>
+  >;
+  revenueThisMonth: Partial<Record<'pack' | 'pack_gift' | 'success_fee' | 'boost', number>>;
   activeListingsByCity: Array<{ city: string; n: number }>;
   indicators: {
     activeListings: number;

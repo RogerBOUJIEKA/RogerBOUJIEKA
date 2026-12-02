@@ -91,8 +91,8 @@ paiement, messages et stockage ne sont pas réellement branchés.
 - [ ] Rédiger les CGU, la charte et la politique de confidentialité (le site contient une
       version courte à faire valider : `apps/web/app/confidentialite`).
 - [ ] Se mettre en conformité avec la loi n° 2024/017 et trancher l'hébergement.
-- [ ] Faire valider par le juriste que les frais de réussite, présentés comme frais de service
-      de la plateforme, ne font pas de Lodiba un intermédiaire immobilier soumis à agrément.
+- [ ] Faire valider par le juriste que l'abonnement (packs), présenté comme frais de service
+      de la plateforme, ne fait pas de Lodiba un intermédiaire immobilier soumis à agrément.
 - [ ] Déposer la marque à l'OAPI.
 - [ ] Signer avec l'agrégateur de paiement.
 - [ ] Signer un pacte d'associés avec le développeur : parts, engagements, propriété du code.
@@ -102,9 +102,11 @@ paiement, messages et stockage ne sont pas réellement branchés.
 - **Comportement abusif** : motif de signalement sans sanction écrite dans la charte. Échelle
   provisoire : avertissement, puis suspension de 30 jours, puis bannissement
   (`packages/shared/src/charter.ts`).
-- **Logement obtenu pour un tiers** : la durée de la suspension n'est pas fixée ; 30 jours par
-  défaut.
-- **Frais de réussite** : 10 % au départ, modifiable depuis le back-office (Réglages) sans
-  redéploiement.
+- **Recherche pour un tiers avec son propre pack** : sanctionnée comme le partage de compte
+  (suspension de 30 jours, puis bannissement). L'alternative proposée est d'offrir un pack.
+- **Prix des packs** : grille par catégorie (chambres, studios, appartements) et par niveau,
+  modifiable depuis le back-office (Réglages) sans redéploiement.
+- **Frais de réussite** : supprimés (taux à 0), le chercheur paie seulement son pack. Le
+  mécanisme reste réactivable depuis le back-office.
 - **Quartiers de Douala** : 20 quartiers avec un centre approximatif, à compléter et affiner
   sur le terrain (`apps/api/src/db/seed.ts`).

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
-import { purchasePackSchema } from '@kle/shared';
+import { purchasePackSchema, redeemGiftSchema } from '@kle/shared';
 import type { z } from 'zod';
 import { CurrentUser, Public, type AuthUser } from '../auth/auth.decorators.js';
 import { ZodPipe } from '../common/zod.pipe.js';
@@ -26,5 +26,24 @@ export class PacksController {
     @Body(new ZodPipe(purchasePackSchema)) body: z.output<typeof purchasePackSchema>,
   ) {
     return this.packs.purchase(user, body);
+  }
+
+  /** Offrir un pack à un proche : il l'active avec un code sur son propre compte. */
+  @Post('gifts')
+  offer(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodPipe(purchasePackSchema)) body: z.output<typeof purchasePackSchema>,
+  ) {
+    return this.packs.offer(user, body);
+  }
+
+  @Get('gifts')
+  gifts(@CurrentUser() user: AuthUser) {
+    return this.packs.gifts(user.id);
+  }
+
+  @Post('gifts/redeem')
+  redeem(@CurrentUser() user: AuthUser, @Body(new ZodPipe(redeemGiftSchema)) body: z.output<typeof redeemGiftSchema>) {
+    return this.packs.redeem(user, body.code);
   }
 }

@@ -1,12 +1,12 @@
 import type { Amount } from './money.js';
-import { DEFAULT_PACK_PRICES, type PackTier } from './packs.js';
+import { DEFAULT_PACK_PRICES, type PackCategory, type PackPrices, type PackTier } from './packs.js';
 
 /**
- * Frais de réussite : 10 % d'un mois de loyer, en plus du pack, à chaque logement obtenu
- * grâce à un contact Lodiba. Démarrer à 10 % ; passer à 12 ou 15 % si le taux de paiement est bon.
- * Le taux est stocké par pays (en points de base) pour pouvoir l'ajuster sans déploiement.
+ * Frais de réussite, en points de base d'un mois de loyer (1 000 = 10 %). Le chercheur ne paie
+ * que son abonnement : le taux est à 0 et aucune facture n'est émise. Le mécanisme reste
+ * réglable par pays dans le back-office, sans déploiement.
  */
-export const DEFAULT_SUCCESS_FEE_BPS = 1_000;
+export const DEFAULT_SUCCESS_FEE_BPS = 0;
 
 /** Le locataire règle sa facture par Mobile Money sous 15 jours. */
 export const SUCCESS_FEE_DUE_DAYS = 15;
@@ -36,16 +36,17 @@ export interface CostComparison {
 
 /**
  * Comparatif affiché sous le loyer de chaque fiche :
- * « Agent : 150 000 FCFA + visites. Lodiba : ton pack + 15 000 FCFA. »
+ * « Agent : 150 000 FCFA + visites. Lodiba : ton pack de 15 000 FCFA, rien d'autre. »
  */
 export function compareWithAgent(
   monthlyRent: Amount,
+  category: PackCategory,
   tier: PackTier = 'confort',
-  packPrices: Record<PackTier, Amount> = DEFAULT_PACK_PRICES,
+  packPrices: PackPrices = DEFAULT_PACK_PRICES,
   feeBps = DEFAULT_SUCCESS_FEE_BPS,
 ): CostComparison {
   const successFee = computeSuccessFee(monthlyRent, feeBps);
-  const packPrice = packPrices[tier];
+  const packPrice = packPrices[category][tier];
   const kleTotal = packPrice + successFee;
   return {
     agentCommission: monthlyRent,

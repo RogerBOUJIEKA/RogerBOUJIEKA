@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { MODERATION_SLA_HOURS, PHASE0_GOALS, type Infraction, type PackTier } from '@kle/shared';
+import { MODERATION_SLA_HOURS, PHASE0_GOALS, type Infraction, type PackCategory, type PackPrices, type PackTier } from '@kle/shared';
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, or, sql, sum } from 'drizzle-orm';
 import type { AuthUser } from '../auth/auth.decorators.js';
 import { AmbassadorsService } from '../ambassadors/ambassadors.service.js';
@@ -110,10 +110,10 @@ export class AdminService {
           .limit(1),
       ),
       this.db
-        .select({ tier: packs.tier, n: count() })
+        .select({ category: packs.category, tier: packs.tier, n: count() })
         .from(packs)
         .where(and(sql`${packs.startsAt} <= ${now}`, sql`${packs.endsAt} > ${now}`, sql`${packs.endedReason} is null`))
-        .groupBy(packs.tier),
+        .groupBy(packs.category, packs.tier),
       this.db
         .select({ purpose: payments.purpose, total: sum(payments.amount) })
         .from(payments)
@@ -162,7 +162,14 @@ export class AdminService {
         reportsOpen: openReports?.n ?? 0,
         fraudOpen: openFraud?.n ?? 0,
       },
-      activePacks: Object.fromEntries(packsByTier.map((p) => [p.tier, p.n])) as Partial<Record<PackTier, number>>,
+      activePacks: packsByTier.reduce<Partial<Record<PackTier, number>>>(
+        (acc, p) => ({ ...acc, [p.tier]: (acc[p.tier] ?? 0) + p.n }),
+        {},
+      ),
+      activePacksByCategory: packsByTier.reduce<Partial<Record<PackCategory, Partial<Record<PackTier, number>>>>>(
+        (acc, p) => ({ ...acc, [p.category]: { ...acc[p.category], [p.tier]: p.n } }),
+        {},
+      ),
       revenueThisMonth: Object.fromEntries(revenue.map((r) => [r.purpose, Number(r.total ?? 0)])),
       activeListingsByCity: listingsByCity,
       indicators: {
@@ -658,7 +665,7 @@ export class AdminService {
     return this.db.select().from(countries).orderBy(asc(countries.code));
   }
 
-  async updateCountry(staff: AuthUser, code: string, input: { active?: boolean; packPrices?: Record<PackTier, number>; successFeeBps?: number }) {
+  async updateCountry(staff: AuthUser, code: string, input: { active?: boolean; packPrices?: PackPrices; successFeeBps?: number }) {
     const [updated] = await this.db.update(countries).set(input).where(eq(countries.code, code.toUpperCase())).returning();
     if (!updated) throw notFound('Pays introuvable.');
     await this.audit.log({ actorId: staff.id, action: 'country.updated', targetType: 'country', targetId: code, metadata: input });

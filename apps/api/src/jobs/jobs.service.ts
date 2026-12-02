@@ -6,6 +6,7 @@ import {
   PACKS,
   PACK_RENEWAL_REMINDER_DAYS,
   PREMIUM_EARLY_ACCESS_HOURS,
+  packLabel,
 } from '@kle/shared';
 import { and, eq, gt, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
 import { AlertsService } from '../alerts/alerts.service.js';
@@ -143,7 +144,7 @@ export class JobsService {
       await this.notifications.notify({
         userId: pack.userId,
         kind: 'pack_expiring',
-        title: `Ton pack ${PACKS[pack.tier].label} se termine bientôt`,
+        title: `Ton pack ${packLabel(pack.category, pack.tier)} se termine bientôt`,
         body: 'Renouvelle-le pour continuer à contacter les bailleurs.',
         data: { packId: pack.id, tier: pack.tier },
         external: ['whatsapp'],

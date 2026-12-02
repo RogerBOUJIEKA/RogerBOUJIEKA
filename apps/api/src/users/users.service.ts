@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CHARTER_VERSION, PACKS, type UserRole } from '@kle/shared';
+import { CHARTER_VERSION, packLabel, type UserRole } from '@kle/shared';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { AuthUser } from '../auth/auth.decorators.js';
 import { AuditService } from '../common/audit.service.js';
@@ -68,8 +68,9 @@ export class UsersService {
       onboarded: !!user.charterAcceptedAt,
       activePack: pack && {
         id: pack.id,
+        category: pack.category,
         tier: pack.tier,
-        label: PACKS[pack.tier].label,
+        label: packLabel(pack.category, pack.tier),
         endsAt: pack.endsAt,
         visitRequestsLeft: pack.visitRequestsTotal - pack.visitRequestsUsed,
       },

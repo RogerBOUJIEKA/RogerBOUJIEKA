@@ -1,5 +1,6 @@
 'use server';
 
+import { PACK_CATEGORIES, PACK_TIERS } from '@kle/shared';
 import { redirect } from 'next/navigation';
 import { ApiError, adminApi, post } from '@/lib/api';
 
@@ -96,7 +97,12 @@ export async function updateCountry(code: string, form: FormData) {
     adminApi(`/admin/countries/${code}`, {
       method: 'PATCH',
       body: JSON.stringify({
-        packPrices: { essentiel: n('essentiel'), confort: n('confort'), premium: n('premium') },
+        packPrices: Object.fromEntries(
+          PACK_CATEGORIES.map((category) => [
+            category,
+            Object.fromEntries(PACK_TIERS.map((tier) => [tier, n(`${category}.${tier}`)])),
+          ]),
+        ),
         successFeeBps: Math.round(Number(text(form, 'successFeePercent')?.replace(',', '.')) * 100),
       }),
     }),

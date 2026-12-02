@@ -88,9 +88,9 @@ export const CHARTER_SANCTIONS: Record<Infraction, InfractionRule> = {
     defined: true,
   },
   undeclared_third_party: {
-    label: 'Logement obtenu pour un tiers sans le déclarer',
-    // La charte ne fixe pas la durée : 30 jours par défaut, à confirmer.
-    ladder: [{ kind: 'fees_due_and_suspension', days: 30 }],
+    label: 'Recherche pour un tiers avec son propre pack',
+    // Comme le partage de compte : le proche doit avoir son propre pack (offert ou acheté).
+    ladder: [{ kind: 'suspension', days: 30 }, { kind: 'permanent_ban' }],
     defined: true,
   },
   abusive_behavior: {

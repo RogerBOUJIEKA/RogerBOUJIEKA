@@ -19,7 +19,7 @@ interface Detail {
     createdAt: string;
     bonusDaysCredit: number;
   };
-  packs: Array<{ id: string; tier: string; startsAt: string; endsAt: string; visitRequestsUsed: number; visitRequestsTotal: number; endedReason: string | null }>;
+  packs: Array<{ id: string; category: string; tier: string; startsAt: string; endsAt: string; visitRequestsUsed: number; visitRequestsTotal: number; endedReason: string | null }>;
   payments: Array<{ id: string; purpose: string; amount: number; status: string; operator: string; payerName: string | null; createdAt: string }>;
   sanctions: Array<{ id: string; infraction: Infraction; kind: string; endsAt: string | null; createdAt: string; note: string | null }>;
   fraudSignals: Array<{ id: string; kind: string; status: string; createdAt: string }>;
@@ -92,7 +92,10 @@ export default async function UserDetailPage({
           <ul className="mt-2 space-y-1 text-sm">
             {d.packs.map((p) => (
               <li key={p.id}>
-                <strong className="capitalize">{p.tier}</strong> · {formatDate(p.startsAt)} → {formatDate(p.endsAt)} · {p.visitRequestsUsed}/{p.visitRequestsTotal} demandes
+                <strong className="capitalize">
+                  {p.category} {p.tier}
+                </strong>{' '}
+                · {formatDate(p.startsAt)} → {formatDate(p.endsAt)} · {p.visitRequestsUsed}/{p.visitRequestsTotal} demandes
                 {p.endedReason ? ` · ${p.endedReason}` : ''}
               </li>
             ))}

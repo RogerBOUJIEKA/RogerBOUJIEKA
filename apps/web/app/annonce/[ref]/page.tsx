@@ -116,7 +116,11 @@ function Listing({ l }: { l: ListingView }) {
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-brand">Avec Lodiba</p>
-            <p className="mt-1 font-bold tabular-nums">ton pack + {formatMoney(l.comparison.successFee)}</p>
+            <p className="mt-1 font-bold tabular-nums">
+              {l.comparison.successFee
+                ? `ton pack + ${formatMoney(l.comparison.successFee)}`
+                : `pack ${formatMoney(l.comparison.packPrice)}, c’est tout`}
+            </p>
           </div>
         </div>
 

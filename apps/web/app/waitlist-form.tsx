@@ -123,9 +123,9 @@ export function WaitlistForm({
                 <Field label="Quel pack te tenterait ?">
                   <select name="preferredPack" className={input()} defaultValue="">
                     <option value="">— Je ne sais pas —</option>
-                    <option value="essentiel">Essentiel · 5 000 FCFA</option>
-                    <option value="confort">Confort · 10 000 FCFA</option>
-                    <option value="premium">Premium · 25 000 FCFA</option>
+                    <option value="essentiel">Essentiel · dès 2 000 FCFA</option>
+                    <option value="confort">Confort · dès 3 500 FCFA</option>
+                    <option value="premium">Premium · dès 6 000 FCFA</option>
                     <option value="aucun">Aucun</option>
                   </select>
                 </Field>

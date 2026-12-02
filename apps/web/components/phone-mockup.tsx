@@ -32,7 +32,7 @@ export function PhoneMockup() {
             </div>
             <p className="mt-1.5 text-lg font-extrabold leading-tight">120 000 FCFA</p>
             <p className="text-[11px] font-medium text-white/90">Appartement meublé · Bonamoussadi</p>
-            <p className="mt-1 text-[10px] text-white/75">Agent : 120 000 + visites · Lodiba : ton pack + 12 000</p>
+            <p className="mt-1 text-[10px] text-white/75">Agent : 120 000 + visites · Lodiba : pack 15 000, c’est tout</p>
           </div>
         </div>
       </div>

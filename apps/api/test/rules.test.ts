@@ -126,6 +126,69 @@ describe('limites de chercheur réel', () => {
   });
 });
 
+describe('packs par catégorie', () => {
+  it('refuse de contacter un logement hors de la catégorie du pack', async () => {
+    const listing = await publishedListing(ctx, landlord, moderator);
+    ctx.clock.advance(25 * HOUR);
+    const seeker = await verifiedUser(ctx, moderator, 'Eric Tchoua', ['seeker']);
+    await buyPack(ctx, seeker, 'premium', undefined, 'studio');
+    const res = await ctx
+      .http()
+      .post('/visit-requests')
+      .set(auth(seeker.token))
+      .send({ listingId: listing.id, proposedSlot: inHours(24) })
+      .expect(403);
+    expect(res.body.code).toBe('pack_category_mismatch');
+    expect(res.body.message).toContain('Ton pack Studios ne couvre pas ce logement');
+  });
+
+  it('garde un seul pack actif : une autre catégorie remplace celui en cours', async () => {
+    const seeker = await verifiedUser(ctx, moderator, 'Eric Tchoua', ['seeker']);
+    await buyPack(ctx, seeker, 'confort');
+    ctx.clock.advance(HOUR);
+    await buyPack(ctx, seeker, 'essentiel', undefined, 'chambre');
+    const me = await ctx.http().get('/me').set(auth(seeker.token)).expect(200);
+    expect(me.body.activePack).toMatchObject({ category: 'chambre', tier: 'essentiel', visitRequestsLeft: 5 });
+    const mine = await ctx.http().get('/packs/me').set(auth(seeker.token)).expect(200);
+    expect(mine.body.history.map((p: { category: string; endedReason: string | null }) => [p.category, p.endedReason])).toEqual([
+      ['chambre', null],
+      ['appartement', 'superseded'],
+    ]);
+  });
+
+  it('offre un pack à un proche, qui l’active une seule fois sur son propre compte', async () => {
+    const buyer = await verifiedUser(ctx, moderator, 'Eric Tchoua', ['seeker']);
+    const offer = await ctx
+      .http()
+      .post('/packs/gifts')
+      .set(auth(buyer.token))
+      .send({ category: 'studio', tier: 'confort', operator: 'orange', payerPhone: buyer.phone })
+      .expect(201);
+    expect(offer.body.amount).toBe(7_500);
+    await ctx.http().post(`/payments/${offer.body.paymentId}/simulate`).set(auth(buyer.token)).send({ status: 'succeeded' }).expect(200);
+
+    const gifts = await ctx.http().get('/packs/gifts').set(auth(buyer.token)).expect(200);
+    expect(gifts.body).toHaveLength(1);
+    expect(gifts.body[0]).toMatchObject({ label: 'Studios Confort', status: 'available' });
+    expect(gifts.body[0].code).toMatch(/^[A-Z0-9]{5}-[A-Z0-9]{5}$/);
+    expect(await kindsFor(buyer.userId)).toContain('pack_gift_ready');
+    const buyerMe = await ctx.http().get('/me').set(auth(buyer.token)).expect(200);
+    expect(buyerMe.body.activePack).toBeNull();
+
+    const sister = await verifiedUser(ctx, moderator, 'Grace Tchoua', ['seeker']);
+    const code = gifts.body[0].code.toLowerCase();
+    await ctx.http().post('/packs/gifts/redeem').set(auth(sister.token)).send({ code }).expect(201);
+    const me = await ctx.http().get('/me').set(auth(sister.token)).expect(200);
+    expect(me.body.activePack).toMatchObject({ category: 'studio', tier: 'confort', visitRequestsLeft: 12 });
+    expect(await kindsFor(buyer.userId)).toContain('pack_gift_redeemed');
+
+    const again = await ctx.http().post('/packs/gifts/redeem').set(auth(sister.token)).send({ code }).expect(400);
+    expect(again.body.code).toBe('gift_already_redeemed');
+    const after = await ctx.http().get('/packs/gifts').set(auth(buyer.token)).expect(200);
+    expect(after.body[0].status).toBe('redeemed');
+  });
+});
+
 describe('charte et sanctions', () => {
   it("bannit pour argent demandé avant la visite : il faut un superviseur, et le numéro ne peut plus revenir", async () => {
     const listing = await publishedListing(ctx, landlord, moderator);
@@ -263,6 +326,9 @@ describe('tâches planifiées', () => {
   });
 
   it("bloque le compte après 30 jours de frais impayés, et le débloque au paiement", async () => {
+    // Les frais de réussite sont à 0 par défaut ; un administrateur peut les activer par pays.
+    const admin = await staffLogin(ctx, 'admin');
+    await ctx.http().patch('/admin/countries/CM').set(auth(admin.token)).send({ successFeeBps: 1_000 }).expect(200);
     const listing = await publishedListing(ctx, landlord, moderator);
     ctx.clock.advance(25 * HOUR);
     const seeker = await verifiedUser(ctx, moderator, 'Eric Tchoua', ['seeker']);

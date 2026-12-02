@@ -12,7 +12,7 @@ et le socle de la V1 décrits dans le document « Lodiba — Structure du SaaS �
 
 | Dossier | Rôle | Technologie |
 | --- | --- | --- |
-| `packages/shared` | Règles métier du document : packs, frais de réussite, charte et sanctions, visibilité Premium, limites de visites, disponibilité, schémas de validation | TypeScript, Zod |
+| `packages/shared` | Règles métier du document : packs par catégorie, frais de réussite (à 0), charte et sanctions, visibilité Premium, limites de visites, disponibilité, schémas de validation | TypeScript, Zod |
 | `apps/api` | L'API unique : comptes, vérification, annonces, fil, packs, paiements, visites, locations, modération | NestJS, PostgreSQL + PostGIS (Drizzle), Redis + BullMQ |
 | `apps/web` | Site public : page d'attente avec enquête, pages d'annonces partagées sur WhatsApp, logements, charte | Next.js |
 | `apps/admin` | Back-office de l'équipe : files de modération, sanctions, tableau de bord, liste d'attente | Next.js |
@@ -48,15 +48,16 @@ et sur l'écran de connexion (`OTP_DEV_ECHO=true`).
 ## Tests
 
 ```sh
-pnpm test        # 34 tests des règles partagées + 41 tests de bout en bout de l'API
+pnpm test        # 41 tests des règles partagées + 43 tests de bout en bout de l'API
 pnpm typecheck
 ```
 
 Les tests de l'API tournent contre une vraie base PostGIS (`kle_test`, recréée à chaque
 lancement). Ils couvrent notamment le parcours complet : bailleur vérifié → annonce modérée →
-chercheur avec pack → demande de visite → QR code → location confirmée → frais de réussite
-payés → avis ; ainsi que les règles de protection (3 visites maximum, bannissement par numéro
-et par pièce, Garantie Lodiba, masquage sans réponse sous 72 h, blocage après 30 jours d'impayé…).
+chercheur avec pack → demande de visite → QR code → location confirmée sans frais de plus →
+avis ; ainsi que les règles de protection (3 visites maximum, pack limité à sa catégorie, un seul
+pack actif, pack offert à un proche, bannissement par numéro et par pièce, Garantie Lodiba,
+masquage sans réponse sous 72 h, blocage après 30 jours d'impayé si les frais sont réactivés…).
 
 ## Choix techniques
 

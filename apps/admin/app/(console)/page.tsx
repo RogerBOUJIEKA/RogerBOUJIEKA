@@ -23,7 +23,8 @@ function Goal({ label, value, goal }: { label: string; value: number; goal: numb
 
 export default async function DashboardPage() {
   const d = await adminApi<Dashboard>('/admin/dashboard');
-  const revenue = (d.revenueThisMonth.pack ?? 0) + (d.revenueThisMonth.success_fee ?? 0) + (d.revenueThisMonth.boost ?? 0);
+  const packRevenue = (d.revenueThisMonth.pack ?? 0) + (d.revenueThisMonth.pack_gift ?? 0);
+  const revenue = packRevenue + (d.revenueThisMonth.success_fee ?? 0) + (d.revenueThisMonth.boost ?? 0);
   const i = d.indicators;
   const fmt = (v: number | null, suffix = '') => (v === null ? '—' : `${v.toLocaleString('fr-FR')}${suffix}`);
   return (
@@ -37,8 +38,17 @@ export default async function DashboardPage() {
           value={d.queues.kycPending}
           hint={d.queues.oldestKycHours !== null ? `La plus ancienne attend depuis ${d.queues.oldestKycHours} h` : 'File vide'}
         />
-        <Stat label="Revenu du mois" value={formatXaf(revenue)} hint={`Packs ${formatXaf(d.revenueThisMonth.pack ?? 0)} · frais ${formatXaf(d.revenueThisMonth.success_fee ?? 0)}`} />
-        <Stat label="Packs actifs" value={(d.activePacks.essentiel ?? 0) + (d.activePacks.confort ?? 0) + (d.activePacks.premium ?? 0)} hint={`Essentiel ${d.activePacks.essentiel ?? 0} · Confort ${d.activePacks.confort ?? 0} · Premium ${d.activePacks.premium ?? 0}`} />
+        <Stat label="Revenu du mois" value={formatXaf(revenue)} hint={`Packs ${formatXaf(packRevenue)} (dont offerts ${formatXaf(d.revenueThisMonth.pack_gift ?? 0)}) · boosts ${formatXaf(d.revenueThisMonth.boost ?? 0)}`} />
+        <Stat
+          label="Packs actifs"
+          value={(d.activePacks.essentiel ?? 0) + (d.activePacks.confort ?? 0) + (d.activePacks.premium ?? 0)}
+          hint={(['chambre', 'studio', 'appartement'] as const)
+            .map((c) => {
+              const byTier = d.activePacksByCategory[c] ?? {};
+              return `${{ chambre: 'Chambres', studio: 'Studios', appartement: 'Appart.' }[c]} ${(byTier.essentiel ?? 0) + (byTier.confort ?? 0) + (byTier.premium ?? 0)}`;
+            })
+            .join(' · ')}
+        />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_1fr]">

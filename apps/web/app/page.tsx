@@ -1,6 +1,13 @@
 import { CHARTER_RULES } from '@kle/shared/charter';
 import { formatMoney } from '@kle/shared/money';
-import { PACKS, PACK_TIERS, DEFAULT_PACK_PRICES } from '@kle/shared/packs';
+import {
+  DEFAULT_PACK_PRICES,
+  PACKS,
+  PACK_CATEGORIES,
+  PACK_CATEGORY_LABELS,
+  PACK_SHARING_RULES,
+  PACK_TIERS,
+} from '@kle/shared/packs';
 import { Comparator } from '@/components/comparator';
 import { PhoneMockup } from '@/components/phone-mockup';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
@@ -152,7 +159,7 @@ export default async function HomePage({
                   ['Regarde les logements en vidéo', 'Fais défiler le fil comme sur TikTok, filtré sur ton quartier et ton budget. Regarder ne coûte rien.'],
                   ['Choisis ton pack et demande une visite', 'Tu proposes un créneau dans l’appli. Le bailleur voit ton nom et ta photo vérifiés.'],
                   ['Visite gratuite, adresse révélée', 'L’adresse exacte s’affiche après accord du bailleur. Sur place, tu montres ton QR code de visite.'],
-                  ['Tu paies seulement si tu obtiens le logement', '10 % d’un mois de loyer, au lieu d’un mois entier chez un agent.'],
+                  ['Ton pack, et rien d’autre', 'Ni commission, ni frais de visite : pas un mois de loyer comme chez un agent.'],
                 ].map(([title, text], i) => (
                   <li key={title} className="flex gap-4">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold font-extrabold text-ink">{i + 1}</span>
@@ -167,7 +174,7 @@ export default async function HomePage({
             <div className="lg:pt-16">
               <Comparator />
               <p className="mt-3 text-center text-xs text-muted">
-                Montants en FCFA. Le montant exact des frais s’affiche sur chaque annonce, avant l’achat du pack.
+                Montants en FCFA. Le prix du pack dépend du logement cherché : chambre, studio ou appartement.
               </p>
             </div>
           </div>
@@ -222,7 +229,7 @@ export default async function HomePage({
           <div className="mx-auto max-w-6xl px-4 py-16">
             <p className="text-sm font-bold uppercase tracking-wider text-brand">Prix pour les chercheurs</p>
             <h2 className="mt-2 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Regarder est libre. Un pack pour contacter, 10 % si tu obtiens le logement.
+              Regarder est libre. Un pack pour contacter, et rien d’autre à payer.
             </h2>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {PACK_TIERS.map((tier) => {
@@ -253,8 +260,17 @@ export default async function HomePage({
                     )}
                     <p className="text-lg font-bold">{pack.label}</p>
                     <p className={`mt-1 text-sm ${pack.recommended ? 'text-white/70' : 'text-muted'}`}>{pack.tagline}</p>
-                    <p className="mt-5 text-3xl font-extrabold tabular-nums">{formatMoney(DEFAULT_PACK_PRICES[tier])}</p>
-                    <p className={`text-sm ${pack.recommended ? 'text-white/70' : 'text-muted'}`}>pour 30 jours</p>
+                    <dl className={`mt-5 divide-y rounded-xl ${pack.recommended ? 'divide-white/15 bg-white/10' : 'divide-line bg-white'}`}>
+                      {PACK_CATEGORIES.map((category) => (
+                        <div key={category} className="flex items-baseline justify-between gap-3 px-3 py-2">
+                          <dt className={`text-sm ${pack.recommended ? 'text-white/80' : 'text-muted'}`}>
+                            {PACK_CATEGORY_LABELS[category].replace(' et maisons', '')}
+                          </dt>
+                          <dd className="text-lg font-extrabold tabular-nums">{formatMoney(DEFAULT_PACK_PRICES[category][tier])}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className={`mt-2 text-sm ${pack.recommended ? 'text-white/70' : 'text-muted'}`}>pour 30 jours</p>
                     <ul className="mt-5 space-y-2 text-sm">
                       {features.map((f) => (
                         <li key={f} className="flex gap-2">
@@ -267,7 +283,28 @@ export default async function HomePage({
                 );
               })}
             </div>
-            <p className="mt-8 text-sm text-muted">
+            <div className="mt-8 grid gap-5 md:grid-cols-[1.4fr_1fr]">
+              <div className="rounded-[var(--radius-card)] bg-paper p-6 ring-1 ring-line">
+                <p className="font-bold">Un pack, une personne, une recherche</p>
+                <ul className="mt-3 space-y-2 text-sm text-muted">
+                  {PACK_SHARING_RULES.map((rule) => (
+                    <li key={rule} className="flex gap-2">
+                      <span className="text-brand">✓</span>
+                      {rule}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm text-muted">Les maisons, villas et duplex sont dans le pack Appartements.</p>
+              </div>
+              <div className="rounded-[var(--radius-card)] bg-gold-soft p-6">
+                <p className="font-bold">Tu cherches pour un proche ?</p>
+                <p className="mt-2 text-sm text-[#4a3a1a]">
+                  Offre-lui un pack depuis l’appli. Il reçoit un code et l’active sur son propre compte, après avoir vérifié
+                  son identité : il visite à son nom, en toute sécurité.
+                </p>
+              </div>
+            </div>
+            <p className="mt-6 text-sm text-muted">
               Garantie Lodiba : si une annonce vérifiée se révèle fausse, ton pack est prolongé de 30 jours gratuitement.
               Parrainage : 7 jours offerts pour chaque ami qui prend un pack.
             </p>
@@ -332,7 +369,11 @@ export default async function HomePage({
             {[
               [
                 'Qu’est-ce qui est gratuit ?',
-                'Regarder les annonces et visiter les logements. Pour les bailleurs, tout est gratuit : publication illimitée, statistiques, et bientôt l’Espace Location. Les chercheurs prennent un pack pour contacter les bailleurs, puis paient 10 % d’un mois de loyer seulement s’ils obtiennent un logement grâce à Lodiba.',
+                'Regarder les annonces et visiter les logements. Pour les bailleurs, tout est gratuit : publication illimitée, statistiques, et bientôt l’Espace Location. Les chercheurs prennent un pack pour la catégorie qu’ils cherchent (chambres, studios ou appartements) afin de contacter les bailleurs, et c’est tout : ni commission, ni frais de visite.',
+              ],
+              [
+                'Puis-je chercher pour mon frère ou un ami ?',
+                'Un pack appartient à une seule personne vérifiée, et le bailleur contrôle son identité à la visite. Pour aider un proche, offre-lui un pack : il l’active avec un code sur son propre compte.',
               ],
               [
                 'Comment Lodiba vérifie les personnes ?',
