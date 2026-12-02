@@ -2,7 +2,7 @@
   "name": "@kle/shared",
   "version": "0.1.0",
   "private": true,
-  "description": "Règles métier Klé partagées entre l'API, le site et le back-office.",
+  "description": "Règles métier Lodiba partagées entre l'API, le site et le back-office.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",

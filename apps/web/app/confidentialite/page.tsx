@@ -3,7 +3,7 @@ import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 
 export const metadata: Metadata = {
   title: 'Données personnelles',
-  description: 'Comment Klé protège tes données personnelles, conformément à la loi camerounaise n° 2024/017.',
+  description: 'Comment Lodiba protège tes données personnelles, conformément à la loi camerounaise n° 2024/017.',
 };
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-bold">Pourquoi</h2>
             <p className="mt-2">
-              Pour te prévenir du lancement de Klé, notamment sur WhatsApp, et pour concevoir un service qui répond à tes
+              Pour te prévenir du lancement de Lodiba, notamment sur WhatsApp, et pour concevoir un service qui répond à tes
               besoins. Nous ne vendons ni ne louons tes données.
             </p>
           </section>

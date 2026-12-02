@@ -35,10 +35,10 @@ export class AuthService {
         .select({ id: users.id })
         .from(users)
         .where(and(eq(users.phone, phone), isNotNull(users.staffRole)));
-      if (!staff) throw forbidden('not_launched', 'Klé ouvre bientôt. Inscris-toi sur la liste d’attente.');
+      if (!staff) throw forbidden('not_launched', 'Lodiba ouvre bientôt. Inscris-toi sur la liste d’attente.');
     }
     if (await isBannedIdentity(this.db, this.config.APP_SECRET, 'phone', phone)) {
-      throw forbidden('account_banned', 'Ce numéro ne peut plus utiliser Klé.');
+      throw forbidden('account_banned', 'Ce numéro ne peut plus utiliser Lodiba.');
     }
     const [recent] = await this.db
       .select({ n: count() })
@@ -57,7 +57,7 @@ export class AuthService {
       createdAt: now,
     });
     await this.notifications.dispatch(
-      { channel, to: phone, text: `Ton code Klé : ${code}. Ne le partage avec personne.`, otpCode: code },
+      { channel, to: phone, text: `Ton code Lodiba : ${code}. Ne le partage avec personne.`, otpCode: code },
       { immediate: true },
     );
 

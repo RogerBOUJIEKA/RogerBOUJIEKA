@@ -36,7 +36,7 @@ export async function loginStep(state: LoginState, form: FormData): Promise<Logi
         method: 'POST',
         body: JSON.stringify({ phone: state.phone, code: String(form.get('code') ?? '').trim(), deviceId, deviceName: 'Back-office' }),
       });
-      if (!res.requiresMfa) return { step: 'phone', error: 'Ce numéro n’est pas un compte de l’équipe Klé.' };
+      if (!res.requiresMfa) return { step: 'phone', error: 'Ce numéro n’est pas un compte de l’équipe Lodiba.' };
       jar.set(PENDING_COOKIE, res.accessToken, { httpOnly: true, secure, sameSite: 'strict', maxAge: 600, path: '/' });
       return { step: 'mfa' };
     }

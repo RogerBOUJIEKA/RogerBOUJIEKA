@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 
 export const metadata: Metadata = {
-  title: 'La charte Klé',
-  description: 'Les cinq règles acceptées par tous les membres de Klé, et les sanctions en cas d’abus.',
+  title: 'La charte Lodiba',
+  description: 'Les cinq règles acceptées par tous les membres de Lodiba, et les sanctions en cas d’abus.',
 };
 
 function describe(step: SanctionStep): string {
@@ -32,7 +32,7 @@ export default function CharterPage() {
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-12">
         <p className="text-sm font-bold uppercase tracking-wider text-brand">Acceptée à l’inscription</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight">La charte Klé</h1>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight">La charte Lodiba</h1>
         <ol className="mt-8 space-y-3">
           {CHARTER_RULES.map((rule, i) => (
             <li key={rule} className="flex gap-4 rounded-2xl bg-white p-4 ring-1 ring-line">

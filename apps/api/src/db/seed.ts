@@ -110,7 +110,7 @@ export async function seedStaff(db: Database, phone: string, role: 'moderator' |
       staffRole: role,
       totpSecret: secret,
       referralCode: randomCode(),
-      fullName: 'Équipe Klé',
+      fullName: 'Équipe Lodiba',
     });
   }
   return { secret, uri: totpUri(secret, phone) };

@@ -32,9 +32,9 @@ import { PaymentsService } from '../payments/payments.service.js';
 const RENTED_TO_OTHERS_ALERT = 2;
 
 /**
- * Comment Klé est payé sans être sur le terrain : le bailleur marque « Loué » et choisit le
- * locataire parmi les personnes qui l'ont contacté via Klé ; le locataire reçoit la facture.
- * Klé n'est jamais garant ni collecteur des frais pour le bailleur.
+ * Comment Lodiba est payé sans être sur le terrain : le bailleur marque « Loué » et choisit le
+ * locataire parmi les personnes qui l'ont contacté via Lodiba ; le locataire reçoit la facture.
+ * Lodiba n'est jamais garant ni collecteur des frais pour le bailleur.
  */
 @Injectable()
 export class RentalsService implements OnModuleInit {
@@ -50,7 +50,7 @@ export class RentalsService implements OnModuleInit {
     this.payments.onSucceeded('success_fee', (payment, tx) => this.markFeePaid(payment.successFeeId!, payment.id, tx));
   }
 
-  /** Personnes qui ont contacté le bailleur via Klé pour ce logement (à choisir comme locataire). */
+  /** Personnes qui ont contacté le bailleur via Lodiba pour ce logement (à choisir comme locataire). */
   async contacts(user: AuthUser, listingId: string) {
     await this.getOwnedListing(user.id, listingId);
     return this.db
@@ -88,7 +88,7 @@ export class RentalsService implements OnModuleInit {
               inArray(visitRequests.status, ['accepted', 'validated']),
             ),
           );
-        if (!feeVisit) throw badRequest('unknown_contact', 'Choisis une personne qui t’a contacté via Klé pour ce logement.');
+        if (!feeVisit) throw badRequest('unknown_contact', 'Choisis une personne qui t’a contacté via Lodiba pour ce logement.');
       }
       const rent = input.tenant === 'kle_contact' ? (input.monthlyRent ?? listing.monthlyRent) : listing.monthlyRent;
       const [tenancy] = await tx
@@ -133,7 +133,7 @@ export class RentalsService implements OnModuleInit {
             userId: feeVisit.seekerId,
             kind: 'success_fee_invoice',
             title: 'Félicitations pour ton logement !',
-            body: `Frais de réussite Klé : ${formatMoney(fee!.amount)}, à régler par Mobile Money sous ${SUCCESS_FEE_DUE_DAYS} jours.`,
+            body: `Frais de réussite Lodiba : ${formatMoney(fee!.amount)}, à régler par Mobile Money sous ${SUCCESS_FEE_DUE_DAYS} jours.`,
             data: { successFeeId: fee!.id },
             external: ['whatsapp'],
           },
@@ -242,7 +242,7 @@ export class RentalsService implements OnModuleInit {
       currency: fee.currency,
       operator: input.operator,
       payerPhone: input.payerPhone,
-      description: 'Frais de réussite Klé',
+      description: 'Frais de réussite Lodiba',
     });
   }
 
@@ -271,7 +271,7 @@ export class RentalsService implements OnModuleInit {
         .where(and(eq(sanctions.userId, fee.payerId), eq(sanctions.kind, 'blocked_until_paid'), isNull(sanctions.liftedAt)));
     }
     await this.notifications.notify(
-      { userId: fee.landlordId, kind: 'tenant_in_good_standing', title: 'Locataire en règle', body: 'Ton locataire a réglé ses frais Klé.' },
+      { userId: fee.landlordId, kind: 'tenant_in_good_standing', title: 'Locataire en règle', body: 'Ton locataire a réglé ses frais Lodiba.' },
       tx,
     );
   }

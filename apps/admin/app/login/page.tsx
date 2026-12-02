@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
-          <p className="text-lg font-extrabold">Back-office Klé</p>
+          <p className="text-lg font-extrabold">Back-office Lodiba</p>
         </div>
         <p className="mt-2 text-sm text-muted">Réservé à l’équipe. Double authentification obligatoire.</p>
         {expire && <p className="mt-4 rounded-lg bg-gold-soft px-3 py-2 text-sm">Ta session a expiré, reconnecte-toi.</p>}

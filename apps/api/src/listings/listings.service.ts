@@ -448,7 +448,7 @@ export class ListingsService implements OnModuleInit {
 
   /**
    * Retrait par le publiant. Une annonce retirée sans être marquée « Louée » déclenche une
-   * question au bailleur, avec la liste des personnes qui l'ont contacté via Klé.
+   * question au bailleur, avec la liste des personnes qui l'ont contacté via Lodiba.
    */
   async remove(user: AuthUser, id: string) {
     const listing = await this.getOwned(user.id, id);
@@ -464,7 +464,7 @@ export class ListingsService implements OnModuleInit {
         userId: user.id,
         kind: 'removed_listing_question',
         title: 'As-tu loué ce logement ?',
-        body: `Tu as retiré l’annonce ${listing.ref}. Si tu l’as louée à une personne rencontrée via Klé, indique-la pour que l’annonce soit marquée « Louée ».`,
+        body: `Tu as retiré l’annonce ${listing.ref}. Si tu l’as louée à une personne rencontrée via Lodiba, indique-la pour que l’annonce soit marquée « Louée ».`,
         data: { listingId: id },
       });
     }
@@ -501,7 +501,7 @@ export class ListingsService implements OnModuleInit {
       .returning({ ref: listings.ref, monthlyRent: listings.monthlyRent });
     if (!row) throw notFound('Annonce introuvable.');
     const url = `${this.config.WEB_URL}/annonce/${row.ref}`;
-    const text = `Regarde ce logement sur Klé : ${formatMoney(row.monthlyRent)} / mois, publié par une personne vérifiée. ${url}`;
+    const text = `Regarde ce logement sur Lodiba : ${formatMoney(row.monthlyRent)} / mois, publié par une personne vérifiée. ${url}`;
     return { url, whatsappUrl: `https://wa.me/?text=${encodeURIComponent(text)}` };
   }
 
@@ -554,7 +554,7 @@ export class ListingsService implements OnModuleInit {
       .innerJoin(cities, eq(cities.id, districts.cityId))
       .where(eq(districts.id, districtId));
     if (!place || place.city.id !== cityId) throw badRequest('invalid_district', 'Quartier inconnu pour cette ville.');
-    if (!place.city.active) throw forbidden('city_not_open', `Klé n’est pas encore ouvert à ${place.city.name}.`);
+    if (!place.city.active) throw forbidden('city_not_open', `Lodiba n’est pas encore ouvert à ${place.city.name}.`);
     return { city: place.city };
   }
 

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Images de production Klé : `docker build --target api|web|admin .`
+# Images de production Lodiba : `docker build --target api|web|admin .`
 
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1

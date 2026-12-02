@@ -391,7 +391,7 @@ export class VisitsService {
           userId,
           kind: 'review_request',
           title: 'Donne ton avis',
-          body: 'Comment s’est passé ton échange via Klé ? Ton avis aide toute la communauté.',
+          body: 'Comment s’est passé ton échange via Lodiba ? Ton avis aide toute la communauté.',
           data: { visitRequestId: visit.id },
         });
       }

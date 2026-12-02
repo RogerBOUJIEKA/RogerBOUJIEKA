@@ -1,8 +1,9 @@
 import { formatMoney } from '@kle/shared/money';
 import { ImageResponse } from 'next/og';
 import { api, type ListingView } from '@/lib/api';
+import { LOGO_ON_DARK } from '@/lib/brand';
 
-export const alt = 'Annonce Klé';
+export const alt = 'Annonce Lodiba';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -24,10 +25,8 @@ export default async function Image({ params }: { params: Promise<{ ref: string 
           <img src={photo} alt="" width={472} height={630} style={{ objectFit: 'cover', width: 472, height: 630 }} />
         )}
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 64, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 40, fontWeight: 800 }}>
-            <div style={{ width: 56, height: 56, borderRadius: 16, background: '#f2a007', display: 'flex' }} />
-            Klé
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO_ON_DARK.src} alt="" width={Math.round(60 * LOGO_ON_DARK.ratio)} height={60} />
           {listing ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ fontSize: 76, fontWeight: 800, color: '#f2a007' }}>{formatMoney(listing.monthlyRent)}</div>

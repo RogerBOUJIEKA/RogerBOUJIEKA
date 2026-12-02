@@ -56,7 +56,7 @@ export class JobsService {
   }
 
   /**
-   * Tous les 15 jours, Klé demande au publiant si son annonce est toujours disponible ;
+   * Tous les 15 jours, Lodiba demande au publiant si son annonce est toujours disponible ;
    * sans réponse sous 72 h, elle est masquée.
    */
   async availabilityChecks(now: Date) {

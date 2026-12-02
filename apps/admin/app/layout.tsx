@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Back-office Klé', template: '%s · Back-office Klé' },
+  title: { default: 'Back-office Lodiba', template: '%s · Back-office Lodiba' },
   icons: { icon: '/favicon.svg' },
   robots: { index: false, follow: false },
 };

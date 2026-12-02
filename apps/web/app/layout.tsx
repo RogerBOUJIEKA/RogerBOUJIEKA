@@ -7,8 +7,8 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Klé — Louer sans démarcheur, entre personnes vérifiées',
-    template: '%s · Klé',
+    default: 'Lodiba — Louer sans démarcheur, entre personnes vérifiées',
+    template: '%s · Lodiba',
   },
   description:
     'Des logements en vidéo, publiés par des personnes vérifiées. Zéro frais de visite, zéro démarcheur, bien moins cher qu’un agent. Lancement à Douala.',
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
-    siteName: 'Klé',
+    siteName: 'Lodiba',
   },
 };
 

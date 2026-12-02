@@ -1,5 +1,5 @@
 /**
- * Tous les 15 jours, Klé demande au publiant si son annonce est toujours disponible ;
+ * Tous les 15 jours, Lodiba demande au publiant si son annonce est toujours disponible ;
  * sans réponse sous 72 h, elle est masquée. Fini le « c'est déjà pris ».
  */
 export const AVAILABILITY_CHECK_INTERVAL_DAYS = 15;

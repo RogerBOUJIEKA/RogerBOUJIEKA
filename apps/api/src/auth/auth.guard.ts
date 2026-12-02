@@ -42,7 +42,7 @@ export class AuthGuard implements CanActivate {
     }
     if (staffRole) {
       if (!staffCan(user.staffRole, staffRole)) {
-        throw new ForbiddenException({ code: 'staff_only', message: 'Accès réservé à l’équipe Klé.' });
+        throw new ForbiddenException({ code: 'staff_only', message: 'Accès réservé à l’équipe Lodiba.' });
       }
       if (!user.mfa) {
         throw new ForbiddenException({

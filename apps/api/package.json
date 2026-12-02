@@ -2,7 +2,7 @@
   "name": "@kle/api",
   "version": "0.1.0",
   "private": true,
-  "description": "API Klé : règles métier, comptes, annonces, packs, visites, modération.",
+  "description": "API Lodiba : règles métier, comptes, annonces, packs, visites, modération.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

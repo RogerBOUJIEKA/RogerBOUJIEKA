@@ -1,4 +1,4 @@
-# API Klé — référence pour l'appli mobile
+# API Lodiba — référence pour l'appli mobile
 
 Base : `https://api.<domaine>` (en local `http://localhost:3001`). Corps et réponses en JSON.
 Les schémas de validation sont dans `packages/shared/src` : l'appli Flutter doit appliquer
@@ -74,7 +74,7 @@ qualité sur réseau mobile et ne précharge que la vidéo suivante.
 | POST | `/listings/:id/submit` | Envoi en modération (ou publication directe après 3 annonces validées) |
 | PATCH | `/listings/:id` | Modification |
 | POST | `/listings/:id/still-available` | Réponse à « Toujours disponible ? » (tous les 15 jours) |
-| GET | `/listings/:id/contacts` | Personnes ayant contacté via Klé |
+| GET | `/listings/:id/contacts` | Personnes ayant contacté via Lodiba |
 | POST | `/listings/:id/rented` | « Loué » : `{ tenant: "kle_contact", visitRequestId, monthlyRent? }` ou `{ tenant: "outside", referredByVisitRequestId? }` |
 | DELETE | `/listings/:id` | Retrait |
 | POST | `/listings/:id/boost` | Boost 1 000 FCFA / 7 jours : `{ operator: "mtn" \| "orange", payerPhone }` |

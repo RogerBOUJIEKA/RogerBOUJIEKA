@@ -11,7 +11,7 @@ export const USER_ROLES = [
 ] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-/** Rôles de l'équipe Klé dans le back-office. */
+/** Rôles de l'équipe Lodiba dans le back-office. */
 export const STAFF_ROLES = ['moderator', 'supervisor', 'admin'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 

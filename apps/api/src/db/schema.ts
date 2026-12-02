@@ -1,5 +1,5 @@
 /**
- * Modèle de données Klé (PostgreSQL + PostGIS).
+ * Modèle de données Lodiba (PostgreSQL + PostGIS).
  * Les noms de colonnes sont convertis en snake_case par Drizzle (`casing: 'snake_case'`).
  */
 import {
@@ -171,7 +171,7 @@ export const users = pgTable(
     preferredDistrictIds: uuid().array().notNull().default(sql`'{}'::uuid[]`),
     referralCode: text().notNull().unique(),
     referredById: uuid(),
-    /** Jours offerts (parrainage, Garantie Klé) en attente d'un pack auquel s'ajouter. */
+    /** Jours offerts (parrainage, Garantie Lodiba) en attente d'un pack auquel s'ajouter. */
     bonusDaysCredit: integer().notNull().default(0),
     ambassadorId: uuid().references(() => ambassadors.id),
     charterVersion: text(),
@@ -399,7 +399,7 @@ export const packs = pgTable(
     endsAt: ts().notNull(),
     visitRequestsTotal: integer().notNull(),
     visitRequestsUsed: integer().notNull().default(0),
-    /** Jours offerts : parrainage, Garantie Klé, « pas trouvé en 30 jours ». */
+    /** Jours offerts : parrainage, Garantie Lodiba, « pas trouvé en 30 jours ». */
     bonusDays: integer().notNull().default(0),
     notFoundBonusApplied: boolean().notNull().default(false),
     /** `found` : le pack s'arrête dès que l'abonné a trouvé ; `superseded` : remplacé. */

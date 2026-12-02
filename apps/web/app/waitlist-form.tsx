@@ -111,7 +111,7 @@ export function WaitlistForm({
 
       {role && (
         <div className="rounded-2xl border border-line bg-paper p-4">
-          <p className="mb-3 text-sm font-semibold">Trois questions rapides (facultatif) — elles nous aident à construire Klé avec toi.</p>
+          <p className="mb-3 text-sm font-semibold">Trois questions rapides (facultatif) — elles nous aident à construire Lodiba avec toi.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {role === 'seeker' && (
               <>
@@ -159,7 +159,7 @@ export function WaitlistForm({
       )}
 
       <details className="text-sm" open={!!ambassadorCode}>
-        <summary className="cursor-pointer text-muted">Un ambassadeur Klé t’a parlé de nous ?</summary>
+        <summary className="cursor-pointer text-muted">Un ambassadeur Lodiba t’a parlé de nous ?</summary>
         <div className="mt-2 max-w-xs">
           <Field label="Code ambassadeur" error={errors.ambassadorCode}>
             <input
@@ -178,7 +178,7 @@ export function WaitlistForm({
         <label className="flex items-start gap-3 text-sm">
           <input type="checkbox" name="consent" className="mt-1 h-4 w-4 accent-brand" />
           <span>
-            J’accepte que Klé garde mon nom, mon numéro et mes réponses pour me prévenir du lancement sur WhatsApp et
+            J’accepte que Lodiba garde mon nom, mon numéro et mes réponses pour me prévenir du lancement sur WhatsApp et
             améliorer le service. Je peux demander leur suppression à tout moment.{' '}
             <a href="/confidentialite" className="underline">
               Données personnelles
@@ -207,7 +207,7 @@ export function WaitlistForm({
 
 function Success({ state }: { state: Extract<WaitlistState, { status: 'success' }> }) {
   const invite = encodeURIComponent(
-    `Je me suis inscrit sur Klé : des logements en vidéo à Douala, publiés par des personnes vérifiées, sans démarcheur. Inscris-toi aussi : ${SITE_URL}`,
+    `Je me suis inscrit sur Lodiba : des logements en vidéo à Douala, publiés par des personnes vérifiées, sans démarcheur. Inscris-toi aussi : ${SITE_URL}`,
   );
   const message =
     state.role === 'seeker'

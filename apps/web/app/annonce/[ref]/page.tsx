@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ ref: stri
   if (!('listing' in result)) return { title: 'Annonce réservée', robots: { index: false } };
   const l = result.listing;
   const title = `${l.title} · ${formatMoney(l.monthlyRent)} / mois`;
-  const description = `${l.district.name}, ${l.city.name}. Publié par une personne vérifiée sur Klé. Visite gratuite, sans démarcheur.`;
+  const description = `${l.district.name}, ${l.city.name}. Publié par une personne vérifiée sur Lodiba. Visite gratuite, sans démarcheur.`;
   return {
     title,
     description,
@@ -54,7 +54,7 @@ export default async function ListingPage({ params }: { params: Promise<{ ref: s
 
 function Listing({ l }: { l: ListingView }) {
   const cover = l.media[0];
-  const shareText = encodeURIComponent(`${l.title} · ${formatMoney(l.monthlyRent)} / mois, sur Klé : ${l.shareUrl}`);
+  const shareText = encodeURIComponent(`${l.title} · ${formatMoney(l.monthlyRent)} / mois, sur Lodiba : ${l.shareUrl}`);
   const taken = l.availability === 'Pris';
   return (
     <article className="grid gap-8 lg:grid-cols-[minmax(0,420px)_1fr]">
@@ -115,7 +115,7 @@ function Listing({ l }: { l: ListingView }) {
             <p className="mt-1 font-bold tabular-nums">{formatMoney(l.comparison.agentCommission)} + visites</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand">Avec Klé</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand">Avec Lodiba</p>
             <p className="mt-1 font-bold tabular-nums">ton pack + {formatMoney(l.comparison.successFee)}</p>
           </div>
         </div>
@@ -141,7 +141,7 @@ function Listing({ l }: { l: ListingView }) {
               {l.publisher.averageRating !== null ? `★ ${l.publisher.averageRating} (${l.publisher.reviewsCount} avis) · ` : ''}
               {[
                 l.publisher.rentedCount > 0
-                  ? `${l.publisher.rentedCount} logement${l.publisher.rentedCount > 1 ? 's' : ''} loué${l.publisher.rentedCount > 1 ? 's' : ''} via Klé`
+                  ? `${l.publisher.rentedCount} logement${l.publisher.rentedCount > 1 ? 's' : ''} loué${l.publisher.rentedCount > 1 ? 's' : ''} via Lodiba`
                   : null,
                 l.publisher.memberSince
                   ? `membre depuis ${new Date(l.publisher.memberSince).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
@@ -159,7 +159,7 @@ function Listing({ l }: { l: ListingView }) {
               href="/?profil=chercheur#inscription"
               className="rounded-full bg-brand px-6 py-3 text-center font-bold text-white shadow-lg shadow-brand/20 hover:bg-brand-dark"
             >
-              Contacter sur Klé
+              Contacter sur Lodiba
             </a>
           )}
           <a

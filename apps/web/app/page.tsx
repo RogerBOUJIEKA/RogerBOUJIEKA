@@ -111,7 +111,7 @@ export default async function HomePage({
 
         {/* ─── Les trois verrous ────────────────────────────────────────── */}
         <section className="mx-auto max-w-6xl px-4 py-16">
-          <p className="text-sm font-bold uppercase tracking-wider text-brand">Le principe de Klé</p>
+          <p className="text-sm font-bold uppercase tracking-wider text-brand">Le principe de Lodiba</p>
           <h2 className="mt-2 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl">
             Tout le monde est identifié, donc tout le monde est responsable.
           </h2>
@@ -208,7 +208,7 @@ export default async function HomePage({
                 chercheurs vérifiés des packs Confort et Premium.
               </p>
               <p className="mt-4 rounded-xl bg-white/70 p-3 text-sm font-medium">
-                Règle Klé : le chercheur rencontre le bailleur avant de verser quoi que ce soit au sortant.
+                Règle Lodiba : le chercheur rencontre le bailleur avant de verser quoi que ce soit au sortant.
               </p>
               <a href="/?profil=sortant#inscription" className="mt-6 inline-block font-bold text-[#7a5200] underline">
                 Je quitte mon logement
@@ -268,7 +268,7 @@ export default async function HomePage({
               })}
             </div>
             <p className="mt-8 text-sm text-muted">
-              Garantie Klé : si une annonce vérifiée se révèle fausse, ton pack est prolongé de 30 jours gratuitement.
+              Garantie Lodiba : si une annonce vérifiée se révèle fausse, ton pack est prolongé de 30 jours gratuitement.
               Parrainage : 7 jours offerts pour chaque ami qui prend un pack.
             </p>
           </div>
@@ -278,7 +278,7 @@ export default async function HomePage({
         <section className="mx-auto max-w-6xl px-4 py-16">
           <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
             <div>
-              <p className="text-sm font-bold uppercase tracking-wider text-brand">La charte Klé</p>
+              <p className="text-sm font-bold uppercase tracking-wider text-brand">La charte Lodiba</p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Cinq règles, acceptées par tous à l’inscription.</h2>
               <a href="/charte" className="mt-4 inline-block font-semibold text-brand underline">
                 Voir les sanctions
@@ -332,22 +332,22 @@ export default async function HomePage({
             {[
               [
                 'Qu’est-ce qui est gratuit ?',
-                'Regarder les annonces et visiter les logements. Pour les bailleurs, tout est gratuit : publication illimitée, statistiques, et bientôt l’Espace Location. Les chercheurs prennent un pack pour contacter les bailleurs, puis paient 10 % d’un mois de loyer seulement s’ils obtiennent un logement grâce à Klé.',
+                'Regarder les annonces et visiter les logements. Pour les bailleurs, tout est gratuit : publication illimitée, statistiques, et bientôt l’Espace Location. Les chercheurs prennent un pack pour contacter les bailleurs, puis paient 10 % d’un mois de loyer seulement s’ils obtiennent un logement grâce à Lodiba.',
               ],
               [
-                'Comment Klé vérifie les personnes ?',
+                'Comment Lodiba vérifie les personnes ?',
                 'Chaque compte confirme son numéro, envoie sa pièce d’identité et un selfie, contrôlés par notre équipe en moins de 24 h. Les bailleurs ajoutent une preuve : facture d’eau ou d’électricité, reçu d’impôt foncier, bail ou titre foncier. Ces documents ne sont jamais publiés.',
               ],
               [
                 'Et si on me demande de l’argent avant la visite ?',
-                'Ne paie rien et signale-le dans l’appli : c’est interdit par la charte et puni d’un bannissement définitif. Klé n’encaisse jamais de loyer ni de caution : tu les règles directement au bailleur, après avoir vu le logement.',
+                'Ne paie rien et signale-le dans l’appli : c’est interdit par la charte et puni d’un bannissement définitif. Lodiba n’encaisse jamais de loyer ni de caution : tu les règles directement au bailleur, après avoir vu le logement.',
               ],
               [
                 'Que deviennent mes données ?',
-                'Klé applique la loi camerounaise n° 2024/017 sur les données personnelles : consentement explicite, collecte limitée, et droit d’accès, de correction et de suppression à tout moment.',
+                'Lodiba applique la loi camerounaise n° 2024/017 sur les données personnelles : consentement explicite, collecte limitée, et droit d’accès, de correction et de suppression à tout moment.',
               ],
               [
-                'Quand Klé ouvre-t-il ?',
+                'Quand Lodiba ouvre-t-il ?',
                 'Douala d’abord, puis Yaoundé, Bafoussam et les autres villes du Cameroun, avant l’Afrique francophone. Inscris-toi pour être prévenu en premier.',
               ],
             ].map(([q, a]) => (

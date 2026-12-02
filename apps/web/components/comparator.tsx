@@ -9,7 +9,7 @@ type Tier = 'essentiel' | 'confort' | 'premium';
 const PRESETS = [30_000, 75_000, 150_000, 400_000];
 const TIER_LABELS: Record<Tier, string> = { essentiel: 'Essentiel', confort: 'Confort', premium: 'Premium' };
 
-/** Comparatif affiché sous le loyer : agent (un mois + visites) contre Klé (pack + 10 %). */
+/** Comparatif affiché sous le loyer : agent (un mois + visites) contre Lodiba (pack + 10 %). */
 export function Comparator() {
   const [rent, setRent] = useState(150_000);
   const [tier, setTier] = useState<Tier>('confort');
@@ -65,7 +65,7 @@ export function Comparator() {
           <dd className="text-sm text-muted">+ frais de visite à chaque logement</dd>
         </div>
         <div className="rounded-2xl bg-brand p-4 text-white">
-          <dt className="text-sm font-semibold text-white/80">Avec Klé</dt>
+          <dt className="text-sm font-semibold text-white/80">Avec Lodiba</dt>
           <dd className="mt-1 text-2xl font-extrabold tabular-nums">{formatMoney(c.kleTotal)}</dd>
           <dd className="text-sm text-white/80">
             pack {formatMoney(c.packPrice)} + {formatMoney(c.successFee)} si tu obtiens le logement

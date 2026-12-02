@@ -10,7 +10,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule.forRoot(config), { rawBody: true });
   configureApp(app, config);
   await app.listen(config.PORT);
-  Logger.log(`API Klé prête sur ${config.PUBLIC_API_URL}`, 'Bootstrap');
+  Logger.log(`API Lodiba prête sur ${config.PUBLIC_API_URL}`, 'Bootstrap');
 }
 
 void bootstrap();

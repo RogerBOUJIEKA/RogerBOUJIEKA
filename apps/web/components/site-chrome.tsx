@@ -7,7 +7,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href="/" aria-label="Klé, accueil">
+        <Link href="/" aria-label="Lodiba, accueil">
           <Wordmark />
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium text-muted md:flex">
@@ -50,7 +50,7 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="space-y-2">
-          <p className="font-semibold text-ink">Klé</p>
+          <p className="font-semibold text-ink">Lodiba</p>
           <Link href="/charte" className="block hover:text-ink">
             La charte
           </Link>
@@ -73,7 +73,7 @@ export function SiteFooter() {
           <p>Douala, Cameroun</p>
         </div>
       </div>
-      <p className="border-t border-line py-4 text-center text-xs text-muted">© {new Date().getFullYear()} Klé</p>
+      <p className="border-t border-line py-4 text-center text-xs text-muted">© {new Date().getFullYear()} Lodiba</p>
     </footer>
   );
 }

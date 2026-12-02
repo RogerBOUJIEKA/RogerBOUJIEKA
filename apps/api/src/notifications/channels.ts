@@ -31,7 +31,7 @@ export class LogMessageSender extends MessageSender {
 }
 
 /**
- * Production : WhatsApp Business (Cloud API). Les messages initiés par Klé doivent utiliser
+ * Production : WhatsApp Business (Cloud API). Les messages initiés par Lodiba doivent utiliser
  * des modèles approuvés par Meta ; le code OTP passe par un modèle « authentication ».
  * SMS et notifications push restent à brancher (fournisseur SMS local, Firebase Cloud Messaging).
  */

@@ -2,7 +2,7 @@
   "name": "@kle/admin",
   "version": "0.1.0",
   "private": true,
-  "description": "Back-office Klé : files de modération, sanctions, tableau de bord.",
+  "description": "Back-office Lodiba : files de modération, sanctions, tableau de bord.",
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3002",

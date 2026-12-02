@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sauvegarde quotidienne chiffrée de la base (à planifier avec cron, par ex. 3 h du matin) :
-#   0 3 * * * cd /opt/kle/deploy && ./backup.sh
+#   0 3 * * * cd /opt/lodiba/deploy && ./backup.sh
 # BACKUP_PASSPHRASE doit être défini dans l'environnement ; garder une copie hors du serveur.
 set -eu
 : "${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE manquant}"

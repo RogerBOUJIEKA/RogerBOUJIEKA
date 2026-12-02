@@ -2,7 +2,7 @@
   "name": "@kle/web",
   "version": "0.1.0",
   "private": true,
-  "description": "Site Klé : page d'attente (phase 0) et pages d'annonces partagées sur WhatsApp.",
+  "description": "Site Lodiba : page d'attente (phase 0) et pages d'annonces partagées sur WhatsApp.",
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",

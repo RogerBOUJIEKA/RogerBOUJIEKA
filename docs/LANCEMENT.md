@@ -1,4 +1,4 @@
-# Plan de lancement de Klé
+# Plan de lancement de Lodiba
 
 Le document fixe l'ordre : **phase 0 (validation, 4 semaines) → V1 à Douala (≈ 3 mois) → V2
 autres villes du Cameroun → V3 Afrique francophone**. Chaque phase ne s'ouvre que si la
@@ -25,14 +25,15 @@ l'enquête (50 chercheurs, 20 bailleurs, 10 sortants).
    une autorisation préalable de l'autorité de protection des données pour héberger à
    l'étranger. Le déploiement fourni (`deploy/`) fonctionne sur n'importe quel serveur Linux,
    y compris chez un hébergeur camerounais.
-2. **Valider le nom.** « Klé » est un nom de travail : vérifier le nom de domaine, les comptes
-   réseaux sociaux et l'enregistrement à l'OAPI.
-3. **Acheter le domaine** et créer trois entrées DNS vers le serveur : le site (`kle.example`),
-   l'API (`api.kle.example`) et le back-office (`equipe.kle.example`).
+2. **Protéger le nom.** Le nom retenu est « Lodiba » (voir [MARQUE.md](MARQUE.md)) : réserver
+   `lodiba.com` et `lodiba.cm`, ouvrir les comptes réseaux sociaux, et déposer la marque à l'OAPI
+   après une recherche d'antériorité.
+3. **Acheter le domaine** et créer trois entrées DNS vers le serveur : le site (`lodiba.example`),
+   l'API (`api.lodiba.example`) et le back-office (`equipe.lodiba.example`).
 4. **Déployer** (sur le serveur, avec Docker installé) :
 
    ```sh
-   git clone <dépôt> /opt/kle && cd /opt/kle/deploy
+   git clone <dépôt> /opt/lodiba && cd /opt/lodiba/deploy
    cp .env.example .env        # remplir domaines et secrets (openssl rand -base64 48)
    docker compose up -d --build
    docker compose exec -e SEED_ADMIN_PHONE=+2376XXXXXXXX api node dist/db/seed.js
@@ -47,10 +48,10 @@ l'enquête (50 chercheurs, 20 bailleurs, 10 sortants).
 ### Pendant les 4 semaines
 
 - **Liens de campagne** : ajoute `?source=` pour savoir d'où viennent les inscrits
-  (`https://kle.example/?source=tiktok`, `?source=flyer-akwa`). Pour les bailleurs :
+  (`https://lodiba.example/?source=tiktok`, `?source=flyer-akwa`). Pour les bailleurs :
   `?profil=bailleur` ; pour les sortants : `?profil=sortant`.
 - **Ambassadeurs terrain** : donne à chacun un code et un lien
-  `https://kle.example/?profil=bailleur&code=AKWA21` ; le code est enregistré avec
+  `https://lodiba.example/?profil=bailleur&code=AKWA21` ; le code est enregistré avec
   l'inscription et servira à calculer les primes à l'ouverture.
 - **Vidéos TikTok** : l'aperçu WhatsApp et l'image de partage du site sont générés
   automatiquement.
@@ -91,7 +92,7 @@ paiement, messages et stockage ne sont pas réellement branchés.
       version courte à faire valider : `apps/web/app/confidentialite`).
 - [ ] Se mettre en conformité avec la loi n° 2024/017 et trancher l'hébergement.
 - [ ] Faire valider par le juriste que les frais de réussite, présentés comme frais de service
-      de la plateforme, ne font pas de Klé un intermédiaire immobilier soumis à agrément.
+      de la plateforme, ne font pas de Lodiba un intermédiaire immobilier soumis à agrément.
 - [ ] Déposer la marque à l'OAPI.
 - [ ] Signer avec l'agrégateur de paiement.
 - [ ] Signer un pacte d'associés avec le développeur : parts, engagements, propriété du code.

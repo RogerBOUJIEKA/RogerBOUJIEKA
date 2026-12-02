@@ -129,7 +129,7 @@ export class ReportsService {
           userId: report.reporterId,
           kind: 'report_resolved',
           title: 'Signalement traité',
-          body: 'Merci : ton signalement a conduit à une sanction. Klé reste sûr grâce à toi.',
+          body: 'Merci : ton signalement a conduit à une sanction. Lodiba reste sûr grâce à toi.',
         },
         tx,
       );
@@ -173,7 +173,7 @@ export class ReportsService {
     switch (step.kind) {
       case 'warning':
         await this.notifications.notify(
-          { userId: decision.userId, kind: 'sanction_warning', title: 'Avertissement', body: `${label}. Merci de respecter la charte Klé.` },
+          { userId: decision.userId, kind: 'sanction_warning', title: 'Avertissement', body: `${label}. Merci de respecter la charte Lodiba.` },
           tx,
         );
         break;
@@ -203,7 +203,7 @@ export class ReportsService {
         break;
     }
 
-    // Garantie Klé : si une annonce vérifiée se révèle fausse, le pack des chercheurs qui
+    // Garantie Lodiba : si une annonce vérifiée se révèle fausse, le pack des chercheurs qui
     // l'ont contactée est prolongé de 30 jours.
     if (decision.infraction === 'fake_listing' && decision.listingId) {
       const seekers = await tx
@@ -216,7 +216,7 @@ export class ReportsService {
           {
             userId: seekerId,
             kind: 'guarantee',
-            title: 'Garantie Klé',
+            title: 'Garantie Lodiba',
             body: `Une annonce que tu as contactée était fausse : ${FAKE_LISTING_GUARANTEE_DAYS} jours offerts sur ton pack.`,
           },
           tx,

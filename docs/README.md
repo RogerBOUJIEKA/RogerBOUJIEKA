@@ -1,11 +1,12 @@
-# Klé — guide technique
+# Lodiba — guide technique
 
-Klé met en relation des chercheurs de logement, des bailleurs et des locataires sortants, tous
+Lodiba met en relation des chercheurs de logement, des bailleurs et des locataires sortants, tous
 identifiés, pour louer sans démarcheur ni arnaque. Ce dépôt contient la phase 0 (page d'attente)
-et le socle de la V1 décrits dans le document « Klé — Structure du SaaS ».
+et le socle de la V1 décrits dans le document « Lodiba — Structure du SaaS ».
 
 - [Plan de lancement](LANCEMENT.md) : ce qui est prêt, ce qu'il reste à faire, dans l'ordre.
 - [Référence de l'API](API.md) : pour le développeur de l'appli Flutter.
+- [Marque](MARQUE.md) : le nom, les vérifications faites, le logo et les couleurs.
 
 ## Contenu du dépôt
 
@@ -55,7 +56,7 @@ Les tests de l'API tournent contre une vraie base PostGIS (`kle_test`, recréée
 lancement). Ils couvrent notamment le parcours complet : bailleur vérifié → annonce modérée →
 chercheur avec pack → demande de visite → QR code → location confirmée → frais de réussite
 payés → avis ; ainsi que les règles de protection (3 visites maximum, bannissement par numéro
-et par pièce, Garantie Klé, masquage sans réponse sous 72 h, blocage après 30 jours d'impayé…).
+et par pièce, Garantie Lodiba, masquage sans réponse sous 72 h, blocage après 30 jours d'impayé…).
 
 ## Choix techniques
 

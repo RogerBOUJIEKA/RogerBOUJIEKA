@@ -20,7 +20,7 @@ export interface ProfileStats {
 
 /** « Jean Mbarga » → « Jean M. » : le nom complet n'est montré qu'aux personnes en contact. */
 export function displayName(fullName: string | null): string {
-  if (!fullName) return 'Membre Klé';
+  if (!fullName) return 'Membre Lodiba';
   const [first, ...rest] = fullName.trim().split(/\s+/);
   const last = rest.at(-1);
   return last ? `${first} ${last[0]!.toUpperCase()}.` : first!;

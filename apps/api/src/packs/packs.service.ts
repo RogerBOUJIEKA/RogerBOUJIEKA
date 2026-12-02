@@ -78,7 +78,7 @@ export class PacksService implements OnModuleInit {
       currency: catalog.currency,
       operator: input.operator,
       payerPhone: input.payerPhone,
-      description: `Pack ${PACKS[input.tier].label} Klé — 30 jours`,
+      description: `Pack ${PACKS[input.tier].label} Lodiba — 30 jours`,
     });
   }
 

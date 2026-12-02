@@ -83,7 +83,7 @@ export function presentListing(
       memberSince: stats?.memberSince ?? null,
       trustedLandlord: stats?.trustedLandlord ?? false,
     },
-    /** « Agent : 150 000 FCFA + visites. Klé : ton pack + 15 000 FCFA. » */
+    /** « Agent : 150 000 FCFA + visites. Lodiba : ton pack + 15 000 FCFA. » */
     comparison: compareWithAgent(
       row.monthlyRent,
       ctx.viewerTier ?? 'confort',

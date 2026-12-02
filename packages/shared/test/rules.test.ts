@@ -41,7 +41,7 @@ describe('frais de réussite', () => {
     expect(() => computeSuccessFee(-1)).toThrow(RangeError);
   });
 
-  it('calcule le comparatif agent / Klé', () => {
+  it('calcule le comparatif agent / Lodiba', () => {
     const c = compareWithAgent(150_000, 'confort');
     expect(c).toMatchObject({ agentCommission: 150_000, packPrice: 10_000, successFee: 15_000, kleTotal: 25_000 });
     expect(c.savings).toBe(125_000);

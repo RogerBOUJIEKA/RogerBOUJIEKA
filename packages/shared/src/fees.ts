@@ -3,7 +3,7 @@ import { DEFAULT_PACK_PRICES, type PackTier } from './packs.js';
 
 /**
  * Frais de réussite : 10 % d'un mois de loyer, en plus du pack, à chaque logement obtenu
- * grâce à un contact Klé. Démarrer à 10 % ; passer à 12 ou 15 % si le taux de paiement est bon.
+ * grâce à un contact Lodiba. Démarrer à 10 % ; passer à 12 ou 15 % si le taux de paiement est bon.
  * Le taux est stocké par pays (en points de base) pour pouvoir l'ajuster sans déploiement.
  */
 export const DEFAULT_SUCCESS_FEE_BPS = 1_000;
@@ -36,7 +36,7 @@ export interface CostComparison {
 
 /**
  * Comparatif affiché sous le loyer de chaque fiche :
- * « Agent : 150 000 FCFA + visites. Klé : ton pack + 15 000 FCFA. »
+ * « Agent : 150 000 FCFA + visites. Lodiba : ton pack + 15 000 FCFA. »
  */
 export function compareWithAgent(
   monthlyRent: Amount,

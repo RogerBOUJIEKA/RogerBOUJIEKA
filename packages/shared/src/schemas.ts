@@ -84,7 +84,7 @@ export const visitOutcomeSchema = z.object({
 
 /**
  * Le bailleur marque son logement « Loué » et choisit le locataire parmi les personnes
- * qui l'ont contacté via Klé, ou indique une personne hors Klé.
+ * qui l'ont contacté via Lodiba, ou indique une personne hors Lodiba.
  */
 export const confirmRentalSchema = z.discriminatedUnion('tenant', [
   z.object({
@@ -94,7 +94,7 @@ export const confirmRentalSchema = z.discriminatedUnion('tenant', [
   }),
   z.object({
     tenant: z.literal('outside'),
-    /** Si la personne est venue par un membre Klé, le bailleur l'indique dans la liste de ses visiteurs. */
+    /** Si la personne est venue par un membre Lodiba, le bailleur l'indique dans la liste de ses visiteurs. */
     referredByVisitRequestId: z.uuid().optional(),
   }),
 ]);

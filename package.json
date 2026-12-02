@@ -1,7 +1,7 @@
 {
   "name": "kle",
   "private": true,
-  "description": "Klé — location de logements sans démarcheur, entre personnes vérifiées.",
+  "description": "Lodiba — location de logements sans démarcheur, entre personnes vérifiées.",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22"

@@ -1,6 +1,6 @@
 import 'server-only';
 
-/** Appels à l'API Klé depuis le serveur Next.js (l'adresse de l'API n'est jamais exposée). */
+/** Appels à l'API Lodiba depuis le serveur Next.js (l'adresse de l'API n'est jamais exposée). */
 const API_URL = process.env.API_URL ?? 'http://localhost:3001';
 
 export class ApiError extends Error {

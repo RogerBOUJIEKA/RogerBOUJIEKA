@@ -50,7 +50,7 @@ export default async function DashboardPage() {
                 ['Annonces vérifiées actives', fmt(i.activeListings), 'L’offre est-elle suffisante ?'],
                 ['Délai moyen de validation d’identité', fmt(i.averageKycHours, ' h'), 'L’inscription est-elle fluide ?'],
                 ['Contacts par annonce (30 j)', fmt(i.contactsPerListing30d), 'Les annonces attirent-elles ?'],
-                ['Logements déclarés « Pris » via Klé (30 j)', fmt(i.rentedViaKle30d), 'La plateforme fait-elle louer ?'],
+                ['Logements déclarés « Pris » via Lodiba (30 j)', fmt(i.rentedViaKle30d), 'La plateforme fait-elle louer ?'],
                 ['Signalements pour 100 annonces (30 j)', fmt(i.reportsPer100Listings30d), 'La confiance tient-elle ?'],
                 ['Part des frais de réussite réglés', fmt(i.successFeePaymentRate, ' %'), 'Le modèle tient-il ?'],
                 ['Partages WhatsApp par annonce', fmt(i.whatsappSharesPerListing), 'L’effet viral fonctionne-t-il ?'],

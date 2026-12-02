@@ -26,7 +26,7 @@ export interface InitiatePaymentInput {
 
 /**
  * Seuls les packs chercheurs, les frais de réussite et les boosts se paient dans l'appli.
- * Aucun loyer ni caution ne transite par Klé.
+ * Aucun loyer ni caution ne transite par Lodiba.
  */
 @Injectable()
 export class PaymentsService {

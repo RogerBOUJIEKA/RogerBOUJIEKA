@@ -20,5 +20,5 @@ export function waitlistPhaseGate(req: Request, res: Response, next: NextFunctio
     req.method === 'OPTIONS' ||
     OPEN_IN_WAITLIST.some(([method, pattern]) => (method === '*' || method === req.method) && pattern.test(path));
   if (open) return next();
-  res.status(403).json({ code: 'not_launched', message: 'Klé ouvre bientôt. Inscris-toi sur la liste d’attente.' });
+  res.status(403).json({ code: 'not_launched', message: 'Lodiba ouvre bientôt. Inscris-toi sur la liste d’attente.' });
 }

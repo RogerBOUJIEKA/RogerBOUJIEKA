@@ -101,7 +101,7 @@ export const PACK_RENEWAL_REMINDER_DAYS = 3;
 /** Parrainage : 7 jours offerts au parrain pour chaque ami qui achète un pack. */
 export const REFERRAL_BONUS_DAYS = 7;
 
-/** Garantie Klé : pack prolongé de 30 jours si une annonce vérifiée se révèle fausse. */
+/** Garantie Lodiba : pack prolongé de 30 jours si une annonce vérifiée se révèle fausse. */
 export const FAKE_LISTING_GUARANTEE_DAYS = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;

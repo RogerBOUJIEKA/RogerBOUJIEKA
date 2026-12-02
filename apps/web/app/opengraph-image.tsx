@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
+import { LOGO_ON_DARK } from '@/lib/brand';
 
-export const alt = 'Klé — louer sans démarcheur, entre personnes vérifiées';
+export const alt = 'Lodiba — louer sans démarcheur, entre personnes vérifiées';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -20,10 +21,8 @@ export default function Image() {
           fontFamily: 'sans-serif',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 48, fontWeight: 800 }}>
-          <div style={{ width: 64, height: 64, borderRadius: 18, background: '#f2a007', display: 'flex' }} />
-          Klé
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={LOGO_ON_DARK.src} alt="" width={Math.round(72 * LOGO_ON_DARK.ratio)} height={72} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1.05 }}>Trouve ton logement</div>
           <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1.05, color: '#f2a007' }}>sans démarcheur.</div>
